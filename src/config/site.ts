@@ -38,8 +38,8 @@ export const siteConfig = {
   instagramHandle: "@djbetobrizzoficial",
   facebook: "https://www.facebook.com/djbetobrizzoficial/",
   facebookName: "Beto Brizz DJ VJ",
-  soundcloud: "https://soundcloud.com/beto-brizz-dj",
-  soundcloudName: "Beto Brizz DJ",
+  soundcloud: "https://soundcloud.com/djbeto-brizz",
+  soundcloudName: "DjBeto Brizz",
 
   logo: {
     /** Alta resolução — usada só no hero (imagem LCP). */
@@ -59,10 +59,10 @@ export const siteConfig = {
    */
   heroVideo: null as null | { desktop: string; mobile?: string; poster: string },
   heroImage: {
-    desktop: "/images/events/betobrizz-dj-telao-neon.webp",
-    mobile: "/images/events/betobrizz-dj-telao-neon.webp",
+    desktop: "/images/art/betobrizz-capa-jaqueta.webp",
+    mobile: "/images/art/betobrizz-capa-jaqueta.webp",
     // Mesma foto nos dois recortes; no celular ela é cortada no DJ (ver HeroBackground).
-    alt: "DJ BetoBrizz mixando de fones e notebook diante de um telão de LED com visuais neon azuis e vermelhos",
+    alt: "DJ BetoBrizz de jaqueta de couro e braços cruzados diante de uma parede de tijolos com luzes neon rosa e azul",
   },
 
   /** ID do Google Analytics 4 (ex.: "G-XXXXXXX"). Também pode vir de NEXT_PUBLIC_GA_ID. */

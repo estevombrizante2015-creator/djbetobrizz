@@ -6,7 +6,8 @@ import styles from "./Hero.module.css";
 
 /**
  * Paisagem (desktop, tablet deitado, celular deitado) usa `heroImage.desktop`; retrato usa `heroImage.mobile`.
- * Hoje as duas são a mesma foto horizontal: em retrato o recorte (20% 50%) fica no DJ, à esquerda da foto.
+ * Hoje as duas são a mesma foto horizontal, com o DJ na borda esquerda: em retrato o recorte (6% 50%) centraliza
+ * o DJ; em paisagem o recorte (0% 0%) preserva o DJ inteiro e a cabeça, e o corte sobra na fumaça à direita.
  */
 const LANDSCAPE = "(orientation: landscape)";
 
@@ -38,20 +39,20 @@ function HeroPicture() {
       {blurPortrait ? (
         <div
           aria-hidden
-          className="absolute inset-0 bg-cover bg-position-[20%_50%] landscape:hidden"
+          className="absolute inset-0 bg-cover bg-position-[6%_50%] landscape:hidden"
           style={{ backgroundImage: `url("${blurPortrait}")` }}
         />
       ) : null}
       {blurLandscape ? (
         <div
           aria-hidden
-          className="absolute inset-0 hidden bg-cover bg-center landscape:block"
+          className="absolute inset-0 hidden bg-cover bg-position-[0%_0%] landscape:block"
           style={{ backgroundImage: `url("${blurLandscape}")` }}
         />
       ) : null}
       <picture>
         <source media={LANDSCAPE} srcSet={landscapeSrcSet} sizes="100vw" />
-        <img {...rest} srcSet={portraitSrcSet} alt={alt} className="object-cover object-[20%_50%] landscape:object-[50%_28%]" />
+        <img {...rest} srcSet={portraitSrcSet} alt={alt} className="object-cover object-[6%_50%] landscape:object-[0%_0%]" />
       </picture>
     </>
   );

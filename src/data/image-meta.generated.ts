@@ -5,6 +5,7 @@ export type ImageMeta = { width: number; height: number; blurDataURL: string };
 
 export const imageMeta: Record<string, ImageMeta> = {
   "/images/art/betobrizz-arena.webp": { width: 1488, height: 704, blurDataURL: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMAAYAA4BaJagCdADczHkgAP7vorWSwUcACBWlridfoK6pMuT76eySgvAf+lMWjLgnQ3Iz1kAAAA==" },
+  "/images/art/betobrizz-capa-jaqueta.webp": { width: 1600, height: 847, blurDataURL: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoMAAYAA4BaJZgCdAEO+nIOwAD+9YOj3x0UWsXtFZezm03elCUEoMlv6PEi9Ssb3+UySRRhQAA=" },
   "/images/art/betobrizz-intro-poster.webp": { width: 1024, height: 576, blurDataURL: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoMAAcAA4BaJbACdAEfhztOe9ngAP7sRMn67/bGKKclSORuEC/OUCsbe9LS+XtExsd3QOdG9AAAAA==" },
   "/images/art/betobrizz-neon-stage.webp": { width: 1024, height: 640, blurDataURL: "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoMAAgAA4BaJbACdAENz5gQwAD+7JT5yHqBpWub2fiCQWyB0V3Uo7YEuXelpfL3Q7GMjPVmJ49H0sAA" },
   "/images/art/betobrizz-poster-vertical.webp": { width: 720, height: 1280, blurDataURL: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAQCdASoHAAwAA4BaJQBOgB57Xp04AP75GHhHOHK2/Ibqr03L+t0gPKtChJwtgREg/XxbNfIJgDFAAAA=" },

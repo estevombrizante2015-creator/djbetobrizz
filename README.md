@@ -59,7 +59,7 @@ e gera a capa) e depois `npm run images`. Nenhum vídeo baixa antes do visitante
 
 ```ts
 // src/data/sets.ts
-{ title: "DJ BetoBrizz — Set Flashback", platform: "SoundCloud", url: "https://soundcloud.com/beto-brizz-dj/nome-do-set" }
+{ title: "DJ BetoBrizz — Set Flashback", platform: "SoundCloud", url: "https://soundcloud.com/djbeto-brizz/nome-do-set" }
 ```
 
 Com a lista vazia, a seção incorpora o perfil completo do SoundCloud.
