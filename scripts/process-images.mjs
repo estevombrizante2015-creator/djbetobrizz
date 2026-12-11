@@ -9,6 +9,7 @@
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
+import { writeImageMeta } from "./image-meta.mjs";
 
 const ROOT = process.cwd();
 const SRC = path.join(ROOT, "trabalho");
@@ -91,37 +92,6 @@ async function processIcons() {
     .toFile(path.join(ROOT, "src", "app", "apple-icon.png"));
 }
 
-function walk(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = path.join(dir, e.name);
-    return e.isDirectory() ? walk(p) : /\.(webp|jpe?g|png|avif)$/i.test(e.name) ? [p] : [];
-  });
-}
-
-async function generateMeta() {
-  const entries = [];
-  for (const file of walk(OUT).sort()) {
-    const { width, height } = await sharp(file).metadata();
-    const blur = await sharp(file).resize(12, 12, { fit: "inside" }).webp({ quality: 40 }).toBuffer();
-    const src = "/" + path.relative(path.join(ROOT, "public"), file).split(path.sep).join("/");
-    entries.push(
-      `  ${JSON.stringify(src)}: { width: ${width}, height: ${height}, blurDataURL: "data:image/webp;base64,${blur.toString("base64")}" },`,
-    );
-  }
-  const body = `// Arquivo gerado por scripts/process-images.mjs — não edite à mão.
-// Rode \`npm run images\` após adicionar imagens em public/images/.
-
-export type ImageMeta = { width: number; height: number; blurDataURL: string };
-
-export const imageMeta: Record<string, ImageMeta> = {
-${entries.join("\n")}
-};
-`;
-  fs.writeFileSync(path.join(ROOT, "src", "data", "image-meta.generated.ts"), body);
-  console.log(`image-meta: ${entries.length} imagens`);
-}
-
 await processSources();
 await processIcons();
-await generateMeta();
+await writeImageMeta();

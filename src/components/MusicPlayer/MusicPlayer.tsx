@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { playlist } from "@/data/music";
 import { autoStartMusic, getMusicState, getServerMusicState, next, pause, play, subscribeMusic } from "@/lib/audio-engine";
 import { track as trackEvent } from "@/lib/analytics";
@@ -70,7 +70,7 @@ export function MusicPlayer() {
               alt=""
               width={44}
               height={44}
-              sizes="44px"
+              unoptimized // já é uma miniatura de 160 px (1–6 KB)
               className={cn("absolute inset-0 size-full object-cover transition-opacity", active ? "opacity-45" : "opacity-30")}
             />
           ) : null}
@@ -79,16 +79,20 @@ export function MusicPlayer() {
           {blocked ? <span aria-hidden className="absolute inset-0 animate-pulse-glow rounded-full ring-2 ring-cyan/80" /> : null}
         </button>
 
-        {/* Equalizador (CSS): anima com o som LIGADO — o player abre "vivo"; parado no nível lite */}
+        {/* Equalizador (CSS): anima com o som LIGADO — o player abre "vivo"; desligado (ou no nível lite) fica
+            parado, sem animação nenhuma rodando */}
         <span aria-hidden className="flex h-5 shrink-0 items-end gap-[3px]">
-          {[0, 1, 2, 3].map((i) => (
+          {[0.45, 0.8, 0.6, 0.95].map((rest, i) => (
             <span
               key={i}
-              className="h-full w-[3px] origin-bottom animate-eq rounded-sm bg-gradient-to-t from-cyan via-purple to-magenta"
+              className={cn(
+                "h-full w-[3px] origin-bottom rounded-sm bg-gradient-to-t from-cyan via-purple to-magenta",
+                (active || enabled) && "animate-eq",
+              )}
               style={{
+                transform: `scaleY(${rest})`,
                 animationDelay: `${i * -0.27}s`,
                 animationDuration: `${0.9 + i * 0.17}s`,
-                animationPlayState: active || enabled ? "running" : "paused",
               }}
             />
           ))}

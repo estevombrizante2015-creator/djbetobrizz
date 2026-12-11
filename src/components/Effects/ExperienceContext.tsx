@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import { track } from "@/lib/analytics";
+import { governCssLoops } from "@/lib/css-loops";
 import { DESKTOP_QUERY, PERF_KEY } from "@/lib/perf-tier";
 
 /**
@@ -151,6 +152,8 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const downgrade = useCallback(() => setTierAttribute(tier === "full" ? "balanced" : "lite", true), [tier]);
 
   useFpsGuard(tier, downgrade);
+
+  useEffect(() => governCssLoops(), []);
 
   useEffect(() => {
     document.documentElement.dataset.experience = experienceMode ? "on" : "off";

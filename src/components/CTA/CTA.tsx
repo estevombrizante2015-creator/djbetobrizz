@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { siteConfig } from "@/config/site";
 import { NeonButton } from "@/components/ui/NeonButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";

@@ -10,8 +10,8 @@ A especificação completa do projeto está em [`projeto.md`](projeto.md).
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # build de produção
-npm run start      # serve o build
+npm run build      # gera o site pronto na pasta out/
+npm run start      # abre a pasta out/ como ela vai para o ar
 npm run lint
 npm run typecheck
 ```
@@ -38,6 +38,9 @@ npm run typecheck
 1. Coloque a imagem em `public/images/<pasta>/` (JPG, PNG ou WebP).
 2. Rode `npm run images` — gera dimensões e o *blur placeholder* em `src/data/image-meta.generated.ts`.
 3. Adicione o item em `gallery.ts` ou `events.ts` com `src` e `alt` (descrição da foto).
+
+As versões leves (AVIF e WebP, em cada tamanho de tela) são geradas sozinhas no `npm run build`. Nos componentes,
+use `@/components/ui/Image` no lugar de `next/image`.
 
 As fotos originais ficam em `trabalho/`. O script `scripts/process-images.mjs` converte para WebP
 otimizado, gera o `social-preview.jpg` (Open Graph 1200×630) e os ícones do PWA.
@@ -100,6 +103,18 @@ Em produção, se o FPS medido cair, o nível desce um degrau sozinho. Para test
 `?perf=balanced` ou `?perf=full` na URL. Medição: `node scripts/perf-check.mjs` e
 `node scripts/perf-sections.mjs` contra o build de produção.
 
+### Relógio único dos efeitos
+
+Todo efeito contínuo anda no mesmo relógio ([`src/lib/frame-clock.ts`](src/lib/frame-clock.ts)), que poupa a CPU e a
+bateria do visitante:
+
+- **throttling** — cada efeito tem seu ritmo (30 quadros por segundo no máximo), e não o do monitor (60 a 165);
+- **back-pressure** — se o aparelho engasga, os efeitos espaçam os quadros em vez de travar a rolagem, e voltam depois;
+- **fora da tela, zero** — só se mexe o que está visível.
+
+Efeito novo em canvas: use `onFrame(desenhar, fps)`. Animação CSS `infinite` entra sozinha
+([`src/lib/css-loops.ts`](src/lib/css-loops.ts)).
+
 ## Analytics
 
 Defina `NEXT_PUBLIC_GA_ID=G-XXXXXXX` (variável de ambiente) ou `gaId` em `site.ts`.
@@ -108,11 +123,19 @@ Eventos rastreados: `whatsapp_click`, `instagram_click`, `facebook_click`, `soun
 
 ## Deploy
 
-Recomendado: **Vercel** (zero configuração) — também funciona em Netlify, Cloudflare Pages ou servidor Node.
+O site é **100% estático**: o build gera a pasta `out/` e em produção não roda Node nem Next, só entrega de
+arquivo pronto. É isso que mantém o custo perto de zero. Serve em qualquer hospedagem de arquivos.
 
-- Domínio: `djbetobrizz.com.br` (redirecionar `www` → domínio principal no painel da hospedagem).
-- Defina `NEXT_PUBLIC_SITE_URL=https://djbetobrizz.com.br` se usar outro domínio (canonical, OG, sitemap).
-- Headers de segurança já configurados em `next.config.ts` (HSTS, nosniff, frame, referrer, permissions).
+**Railway** (a atual): cada push na `main` publica sozinho.
+
+- O Railway reconhece o site como estático por duas linhas que precisam ficar **exatamente** assim:
+  `output: "export"` em `next.config.ts` e `"start": "next start"` em `package.json`. Por isso quem abre o site no
+  `npm start` é o `prestart` ([`scripts/serve.mjs`](scripts/serve.mjs)), que não termina e nunca chega ao `next start`.
+- **De graça:** na aba *Deployments* do serviço, **Switch to Website** passa o site para a hospedagem estática
+  gratuita do Railway (sem cobrança de CPU, memória ou tráfego).
+- Em *Settings → Deploy*, deixe o *Custom Start Command* vazio.
+- Defina `NEXT_PUBLIC_SITE_URL` com o domínio em uso (canonical, OG, sitemap).
+- Cabeçalhos de segurança e cache: [`public/_headers`](public/_headers).
 
 ## Estrutura
 
@@ -125,5 +148,5 @@ src/
 │   └── ui/         botão neon, títulos de seção, logo, ícones
 ├── config/site.ts  configuração central
 ├── data/           conteúdo editável
-└── lib/            analytics, animações, utilitários
+└── lib/            relógio dos efeitos, música, analytics, animações, utilitários
 ```

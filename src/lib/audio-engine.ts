@@ -5,7 +5,8 @@
  * - Ao carregar, tenta tocar sozinho. Os navegadores bloqueiam som antes de um gesto do visitante
  *   (exceto quem já ouviu mídia no site); nesse caso a música começa no PRIMEIRO toque/clique
  *   em qualquer lugar da página (teclado não conta) — o player já aparece ativo (borda acesa, equalizador) com ▶ e a dica "Toque para ouvir".
- * - Faixa com erro → próxima; se a playlist inteira falhar (offline), o som desliga sem ficar tentando.
+ * - Faixa com erro → próxima, esperando cada vez mais entre as tentativas; depois de MAX_FAILURES seguidas
+ *   (offline, servidor sobrecarregado) o som desliga em vez de insistir.
  * - Se o visitante pausar, a música não volta sozinha nesta sessão. "Economia de dados" → não liga sozinha.
  * - Toca a playlist (src/data/music.ts) em sequência, em loop.
  * - Web Audio AnalyserNode: os Visualizers reagem à música de verdade (ligado só dentro de um gesto,
@@ -31,6 +32,7 @@ export type MusicState = {
 };
 
 const OFF_KEY = "bb-music-off";
+const MAX_FAILURES = 6;
 
 /**
  * Disparado em `window` quando a música de fundo vai começar por ação do visitante —
@@ -69,7 +71,7 @@ let bins: Uint8Array<ArrayBuffer> | null = null;
 let disarmGesture: (() => void) | null = null;
 /** Próxima tentativa depois de uma faixa com erro (cancelada ao pausar). */
 let retryTimer = 0;
-/** Falhas seguidas: ao falhar a playlist inteira (offline, arquivo ausente) o som desliga. */
+/** Falhas seguidas (offline, arquivo ausente, servidor cheio). */
 let failures = 0;
 
 function ensureAudio() {
@@ -84,14 +86,17 @@ function ensureAudio() {
   });
   audio.addEventListener("waiting", () => emit({ loading: true }));
   audio.addEventListener("pause", () => emit({ playing: false, loading: false }));
-  // Faixa com erro → tenta a próxima, no máximo uma vez por faixa; se todas falharem, desliga.
+  // Faixa com erro → tenta a próxima. Espera 0,4 s, 0,8 s, 1,6 s… para não martelar um servidor em apuros.
   audio.addEventListener("error", () => {
     emit({ playing: false, loading: false });
     window.clearTimeout(retryTimer);
-    if (state.enabled && ++failures < playlist.length) {
-      retryTimer = window.setTimeout(() => {
-        if (state.enabled) void play(state.index + 1, false);
-      }, 400);
+    if (state.enabled && ++failures < Math.min(MAX_FAILURES, playlist.length)) {
+      retryTimer = window.setTimeout(
+        () => {
+          if (state.enabled) void play(state.index + 1, false);
+        },
+        400 * 2 ** (failures - 1),
+      );
     } else {
       failures = 0;
       disarmGesture?.();
@@ -127,7 +132,7 @@ function ensureAnalyser(el: HTMLAudioElement) {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
   try {
-    ctx = new AC();
+    ctx = new AC({ latencyHint: "playback" }); // música de fundo: blocos maiores, menos despertares da CPU
     if (ctx.state === "suspended") void ctx.resume();
     const source = ctx.createMediaElementSource(el);
     analyser = ctx.createAnalyser();
@@ -195,6 +200,7 @@ export async function play(index = state.index, fromGesture = true) {
   const el = load(index);
   // Mesma faixa que falhou antes (ex.: voltou a internet): recarrega, senão play() não tenta de novo.
   if (el.error) el.load();
+  if (ctx?.state === "suspended") void ctx.resume(); // dormindo desde a última pausa (ver sleepAudio)
   if (fromGesture) ensureAnalyser(el);
   emit({ enabled: true, loading: true });
   rememberOff(false);
@@ -226,11 +232,20 @@ function armAnalyserOnGesture(el: HTMLAudioElement) {
   ["pointerup", "touchend", "keydown"].forEach((t) => window.addEventListener(t, attach, opts));
 }
 
+/**
+ * Pausa e põe o processador de áudio para dormir: ligado em silêncio ele continuaria gastando CPU e
+ * bateria. Só em pausas pedidas — na troca de faixa ele segue ligado, e play() sempre o acorda.
+ */
+function sleepAudio() {
+  audio?.pause();
+  if (ctx?.state === "running") void ctx.suspend();
+}
+
 /** Pausa pedida pelo visitante (botão/tela de bloqueio): não volta sozinha nesta sessão. */
 export function pause() {
   window.clearTimeout(retryTimer);
   disarmGesture?.();
-  audio?.pause();
+  sleepAudio();
   emit({ enabled: false, blocked: false, loading: false });
   rememberOff(true);
 }
@@ -252,7 +267,7 @@ export function previous() {
 export function pauseBackgroundMusic() {
   window.clearTimeout(retryTimer);
   disarmGesture?.();
-  audio?.pause();
+  sleepAudio();
   emit({ enabled: false, blocked: false, loading: false });
 }
 

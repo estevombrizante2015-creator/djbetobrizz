@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import type { Photo } from "@/data/types";
 import { cn, getImageMeta } from "@/lib/utils";
 import { ZoomInIcon } from "@/components/ui/Icons";

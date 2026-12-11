@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { useExperience } from "@/components/Effects/ExperienceContext";
 import { readLevels } from "@/lib/audio-engine";
+import { ON_SCREEN, onFrame } from "@/lib/frame-clock";
 import { cn } from "@/lib/utils";
 
 type Palette = "neon" | "red" | "cyan";
@@ -44,7 +45,6 @@ const PALETTES: Record<Palette, Array<[string, string]>> = {
 };
 
 const GAP_RATIO = 0.28; // espaço entre barras, em fração da largura de uma barra
-const FRAME_MS = 33; // ~30 fps é suficiente para o efeito e metade do custo
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -86,9 +86,9 @@ function restingLevel(i: number) {
 /**
  * Spectrum analyzer.
  * - Nível lite / movimento reduzido / SSR: SVG estático (um único path — zero JS por frame).
- * - Demais níveis: um único <canvas> a ~30 fps. Com a música de fundo tocando, as barras seguem
- *   o espectro real (Web Audio); sem música, um "beat" sintético + velocidade do scroll.
- *   Pausa fora da tela e com a aba oculta. Mais intenso no Experience Mode.
+ * - Demais níveis: um único <canvas> a 20–30 fps no relógio único dos efeitos (frame-clock). Com a música
+ *   de fundo tocando, as barras seguem o espectro real (Web Audio); sem música, um "beat" sintético +
+ *   velocidade do scroll. Pausa fora da tela e com a aba oculta. Mais intenso no Experience Mode.
  */
 export function Visualizer({
   bars = 32,
@@ -103,8 +103,9 @@ export function Visualizer({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boostRef = useRef(boost);
   const gradientId = `viz-${useId().replace(/:/g, "")}`;
-  const { intensity } = useExperience();
+  const { intensity, tier } = useExperience();
   const animated = intensity > 0;
+  const fps = tier === "full" ? 30 : 20;
 
   useEffect(() => {
     boostRef.current = boost;
@@ -144,18 +145,12 @@ export function Visualizer({
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
 
-    let raf = 0;
-    let running = false;
-    let visible = false;
-    let last = 0;
+    let stopClock: (() => void) | undefined;
     let lastY = 0; // definido em start(), antes do primeiro frame
     let energy = 0;
     const levels = new Float32Array(bars);
 
     const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
-      if (t - last < FRAME_MS) return;
-      last = t;
       if (!w || !h) return; // ainda sem tamanho (o ResizeObserver não entregou) ou oculto
       // Velocidade do scroll a partir da posição compartilhada (um listener para todas as instâncias)
       const y = sharedScrollY;
@@ -186,34 +181,27 @@ export function Visualizer({
     };
 
     const start = () => {
-      if (running) return;
-      running = true;
+      if (stopClock) return;
       subscribeScroll();
       lastY = sharedScrollY;
-      raf = requestAnimationFrame(draw);
+      stopClock = onFrame(draw, fps); // o relógio já para com a aba oculta
     };
     const stop = () => {
-      if (!running) return;
-      running = false;
-      cancelAnimationFrame(raf);
+      if (!stopClock) return;
+      stopClock();
+      stopClock = undefined;
       unsubscribeScroll();
     };
-    const sync = () => (visible && !document.hidden ? start() : stop());
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
+    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), ON_SCREEN);
     io.observe(wrap);
-    document.addEventListener("visibilitychange", sync);
 
     return () => {
       io.disconnect();
       ro.disconnect();
       stop();
-      document.removeEventListener("visibilitychange", sync);
     };
-  }, [animated, intensity, bars, palette, mirror]);
+  }, [animated, intensity, fps, bars, palette, mirror]);
 
   const unit = 1 + GAP_RATIO;
   const viewW = round2(bars * unit - GAP_RATIO);

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { VhsOverlay } from "@/components/Effects/VhsOverlay";
 import { KnobIcon } from "@/components/ui/Icons";
 import { siteConfig } from "@/config/site";

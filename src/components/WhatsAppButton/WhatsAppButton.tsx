@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { siteConfig } from "@/config/site";
+import { useExperience } from "@/components/Effects/ExperienceContext";
 import { track } from "@/lib/analytics";
 import { cn, safeExternalUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/ui/Icons";
@@ -10,10 +12,38 @@ import styles from "./WhatsAppButton.module.css";
  * WhatsApp flutuante (§25), canto inferior direito.
  * Desktop: pílula "WhatsApp" + balão "FALE COM BETOBRIZZ" no hover/foco. Mobile: só o ícone.
  * Modo leve: visível desde a primeira pintura, estático (sem pulso, sem desfoque).
- * Modo completo: entra logo após a intro e pulsa (só transform/opacity). Respeita a safe area do iOS.
+ * Modo completo: entra logo após a intro e dá dois pulsos a cada 20 s — chama a atenção sem manter a
+ * tela inteira sendo redesenhada o tempo todo. Respeita a safe area do iOS.
  */
 export function WhatsAppButton() {
   const href = safeExternalUrl(siteConfig.whatsappUrl);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const { tier, reducedMotion } = useExperience();
+  const pulses = tier === "full" && !reducedMotion;
+
+  useEffect(() => {
+    if (!pulses) return;
+    const pulse = () => {
+      const ring = ringRef.current;
+      if (!ring || document.hidden || ring.closest("a:hover")) return;
+      // 123 BPM × 4: uma "frase" por pulso.
+      ring.animate(
+        [
+          { opacity: 0.75, transform: "scale(1)" },
+          { opacity: 0, transform: "scale(var(--sx), var(--sy))", offset: 0.55 },
+          { opacity: 0, transform: "scale(var(--sx), var(--sy))" },
+        ],
+        { duration: 1951, iterations: 2, easing: "cubic-bezier(0.2, 0.6, 0.35, 1)" },
+      );
+    };
+    const first = window.setTimeout(pulse, 2200);
+    const timer = window.setInterval(pulse, 20_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+    };
+  }, [pulses]);
+
   if (!href) return null;
 
   return (
@@ -40,7 +70,7 @@ export function WhatsAppButton() {
         )}
       >
         {/* Anel pulsando (vermelho do logo → magenta) */}
-        <span aria-hidden className={styles.ping} />
+        <span ref={ringRef} aria-hidden className={styles.ping} />
 
         {/* Balão "FALE COM BETOBRIZZ" — desktop, no hover/foco */}
         <span

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import type { VideoItem } from "@/data/types";
 import { PlayIcon } from "@/components/ui/Icons";
 import { track } from "@/lib/analytics";

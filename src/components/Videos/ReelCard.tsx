@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { siteConfig } from "@/config/site";
 import { VhsOverlay } from "@/components/Effects/VhsOverlay";
 import { InstagramIcon, PlayIcon } from "@/components/ui/Icons";

@@ -1,0 +1,2 @@
+# Railway: endereço que não existe responde 404 (sem isto, todo robô procurando /wp-admin baixaria a página inteira).
+index_fallback: false

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { sets } from "@/data/sets";
 import type { SetItem } from "@/data/types";
 import { siteConfig } from "@/config/site";

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useExperience } from "./ExperienceContext";
+import { ON_SCREEN, onFrame } from "@/lib/frame-clock";
 import { cn } from "@/lib/utils";
 
 export type ParticlesProps = {
@@ -18,10 +19,10 @@ const DEFAULT_COLORS = ["#ff1493", "#00e5ff", "#8a2be2", "#ff2414", "#ffffff"];
 const AREA_PER_PARTICLE = 16000;
 const MAX_PARTICLES = 120;
 const SPRITE = 64;
-/** Teto de resolução do canvas (monitores retina/4K não precisam de 2×+ para poeira desfocada). */
-const MAX_DPR = 1.5;
-/** Intervalo mínimo entre quadros: ~60 fps mesmo em monitores de 120/144 Hz. */
-const MIN_FRAME_MS = 15;
+/** Teto de resolução do canvas: é poeira desfocada, resolução de retina/4K só gastaria memória de vídeo. */
+const MAX_DPR = 1;
+/** Poeira subindo devagar: 30 fps bastam, qualquer que seja o monitor. */
+const FPS = 30;
 
 type Particle = {
   x: number;
@@ -86,7 +87,7 @@ function spawn(w: number, h: number, colors: number, anywhere: boolean): Particl
 /**
  * Poeira neon / bokeh subindo lentamente em <canvas>.
  * - Só no desktop capaz (modo completo): no modo leve, no SSR e com movimento reduzido não renderiza nada;
- * - DPR ≤ 1,5, ~60 fps no máximo, redimensiona com ResizeObserver;
+ * - DPR 1, 30 fps no relógio único dos efeitos (frame-clock), redimensiona com ResizeObserver;
  * - pausa fora da tela (IntersectionObserver) e com a aba oculta (e só escuta o scroll enquanto roda);
  * - quantidade = área × densidade (×1,5 no Experience Mode).
  */
@@ -111,9 +112,7 @@ export function Particles({ className, density = 1, colors = DEFAULT_COLORS }: P
     let w = 0;
     let h = 0;
     let particles: Particle[] = [];
-    let raf = 0;
-    let last = 0;
-    let inView = false;
+    let stopClock: (() => void) | undefined;
     let energy = 0;
     let lastScroll = window.scrollY;
 
@@ -132,12 +131,9 @@ export function Particles({ className, density = 1, colors = DEFAULT_COLORS }: P
       });
     };
 
-    const draw = (time: number) => {
-      raf = requestAnimationFrame(draw);
-      if (last && time - last < MIN_FRAME_MS) return;
-      const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
-      last = time;
-      energy *= 0.93;
+    const draw = (time: number, elapsed: number) => {
+      const dt = Math.min(0.05, elapsed / 1000);
+      energy *= 0.87;
       const t = time / 1000;
       const boost = speed * (1 + energy * 3);
 
@@ -164,36 +160,28 @@ export function Particles({ className, density = 1, colors = DEFAULT_COLORS }: P
     };
 
     const start = () => {
-      if (raf || !inView || document.hidden) return;
-      last = 0;
+      if (stopClock) return;
       lastScroll = window.scrollY;
       window.addEventListener("scroll", onScroll, { passive: true });
-      raf = requestAnimationFrame(draw);
+      stopClock = onFrame(draw, FPS); // o relógio já para com a aba oculta
     };
     const stop = () => {
-      if (!raf) return;
-      cancelAnimationFrame(raf);
-      raf = 0;
+      if (!stopClock) return;
+      stopClock();
+      stopClock = undefined;
       window.removeEventListener("scroll", onScroll);
     };
-    const onVisibility = () => (document.hidden ? stop() : start());
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
-    const io = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      if (inView) start();
-      else stop();
-    });
+    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), ON_SCREEN);
     io.observe(canvas);
-    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       stop();
       ro.disconnect();
       io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [enabled, experienceMode, density, colorKey]);
 

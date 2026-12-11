@@ -72,7 +72,7 @@ export function Hero() {
 
       <HeroFx />
 
-      {/* textura CRT: grão + scanlines com blend no modo completo; scanlines simples (sem blend) no leve */}
+      {/* textura CRT: grão + scanlines no modo completo; scanlines simples no leve (nenhuma usa blend) */}
       <div aria-hidden className="fx-full-only pointer-events-none absolute inset-0">
         <div className="grain scanlines h-full w-full" />
       </div>

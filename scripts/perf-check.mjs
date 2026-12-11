@@ -6,7 +6,7 @@
  *
  * Mede: JS/CSS/imagens transferidos, LCP, tempo de tarefas longas (TBT aprox.) no carregamento,
  * FPS durante a rolagem da página inteira e tarefas longas durante a rolagem.
- * Rode contra o build de produção (`npm run build && npx next start -p 3107`).
+ * Rode contra o build de produção: `npm run build && npm start` (--url http://localhost:3000).
  */
 import { chromium } from "playwright-core";
 

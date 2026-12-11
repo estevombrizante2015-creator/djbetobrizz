@@ -206,7 +206,9 @@
   -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.85);
 }
 
-/* Scanlines CRT — aplicar em um elemento posicionado (pseudo-elemento sobreposto) */
+/* Scanlines CRT — aplicar em um elemento posicionado (pseudo-elemento sobreposto).
+   Sem mix-blend-mode: numa camada de tela cheia ele obriga a placa de vídeo a recompor tudo a cada
+   quadro de qualquer efeito embaixo dela. */
 @utility scanlines {
   position: relative;
   &::after {
@@ -219,11 +221,11 @@
       rgb(255 255 255 / 0.035) 0 1px,
       transparent 1px 3px
     );
-    mix-blend-mode: overlay;
+    opacity: 0.35;
   }
 }
 
-/* Grão de filme — camada estática, custo baixo */
+/* Grão de filme — camada estática, sem blend (ver scanlines) */
 @utility grain {
   position: relative;
   &::before {
@@ -231,9 +233,8 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.09;
+    opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
   }
 }
 
@@ -378,12 +379,11 @@ html:not([data-perf="full"]) .glass {
   backdrop-filter: none;
 }
 
-/* Camadas de textura sem blend mode (blend força recomposição de tela inteira) */
+/* Fora do modo completo: sem grão, scanlines um pouco mais marcadas */
 html:not([data-perf="full"]) .grain::before {
   display: none;
 }
 html:not([data-perf="full"]) .scanlines::after {
-  mix-blend-mode: normal;
   opacity: 0.55;
 }
 

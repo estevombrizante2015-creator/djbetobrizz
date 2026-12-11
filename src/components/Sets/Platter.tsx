@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { siteConfig } from "@/config/site";
 import { cn, getImageMeta } from "@/lib/utils";
 
@@ -46,8 +46,9 @@ export function Platter({ spinning, armDown, className }: Props) {
         }}
       />
 
-      {/* Disco */}
+      {/* Disco (data-loop: em pausa, o relógio dos efeitos o mantém parado no ângulo em que está) */}
       <div
+        data-loop={spinning ? "on" : "off"}
         className="absolute inset-[5.5%] rounded-full [html:not([data-perf=lite])_&]:motion-safe:animate-spin-slow"
         style={{
           animationDuration: "3.2s",

@@ -1,24 +1,12 @@
 import type { NextConfig } from "next";
-
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-];
+import imageSizes from "./scripts/image-sizes.json";
 
 const nextConfig: NextConfig = {
-  poweredByHeader: false,
-  images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [60, 75, 85],
-    deviceSizes: [480, 640, 828, 1080, 1280, 1600, 1920],
-    localPatterns: [{ pathname: "/images/**", search: "" }],
-  },
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  // Site 100% estático: o build gera a pasta out/ e em produção não roda Node nem Next — só arquivos.
+  // Mantenha escrito assim: é por este texto que o Railway reconhece o site como estático.
+  output: "export",
+  // Fotos prontas no build (scripts/build-images.mjs), sem otimizador rodando no servidor.
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", ...imageSizes },
 };
 
 export default nextConfig;

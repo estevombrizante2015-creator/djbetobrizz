@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { Logo } from "@/components/ui/Logo";
 import { cn, getImageMeta } from "@/lib/utils";
 import type { VideoPoster } from "./video-source";

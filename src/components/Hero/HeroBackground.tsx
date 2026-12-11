@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import { siteConfig } from "@/config/site";
+import { avifLoader } from "@/lib/image-loader";
 import { cn, getImageMeta } from "@/lib/utils";
 import { HeroVideo } from "./HeroVideo";
 import styles from "./Hero.module.css";
@@ -24,12 +25,15 @@ function HeroPicture() {
   // acompanha essa largura para o navegador não baixar uma versão pequena e ampliá-la.
   const ratio = portrait.width / portrait.height;
   const portraitSizes = ratio > 1 ? `${Math.ceil(ratio * 100)}vh` : common.sizes;
+  const landscapePhoto = { ...common, src: desktop, quality: 75 };
+  const portraitPhoto = { ...common, sizes: portraitSizes, src: mobile, quality: 60 };
+  const avif = (photo: typeof landscapePhoto | typeof portraitPhoto) => getImageProps({ ...photo, loader: avifLoader }).props.srcSet;
   const {
     props: { srcSet: landscapeSrcSet },
-  } = getImageProps({ ...common, src: desktop, quality: 75 });
+  } = getImageProps(landscapePhoto);
   const {
     props: { srcSet: portraitSrcSet, ...rest },
-  } = getImageProps({ ...common, sizes: portraitSizes, src: mobile, quality: 60, loading: "eager", fetchPriority: "high" });
+  } = getImageProps({ ...portraitPhoto, loading: "eager", fetchPriority: "high" });
 
   const blurLandscape = getImageMeta(desktop).blurDataURL;
   const blurPortrait = portrait.blurDataURL;
@@ -51,7 +55,9 @@ function HeroPicture() {
         />
       ) : null}
       <picture>
+        <source media={LANDSCAPE} type="image/avif" srcSet={avif(landscapePhoto)} sizes="100vw" />
         <source media={LANDSCAPE} srcSet={landscapeSrcSet} sizes="100vw" />
+        <source type="image/avif" srcSet={avif(portraitPhoto)} sizes={portraitSizes} />
         <img {...rest} srcSet={portraitSrcSet} alt={alt} className="object-cover object-[6%_50%] landscape:object-[0%_0%]" />
       </picture>
     </>

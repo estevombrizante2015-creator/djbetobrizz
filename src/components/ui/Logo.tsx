@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { siteConfig } from "@/config/site";
 import { getImageMeta, cn } from "@/lib/utils";
 

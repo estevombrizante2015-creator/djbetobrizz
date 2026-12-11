@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { imageProps } from "@/lib/utils";
 import { ImpactStage } from "./ImpactStage";
 import { ImpactStatic } from "./ImpactStatic";
@@ -18,7 +18,7 @@ const duotone = {
 
 /**
  * Fundo da frase de impacto: foto real da pista escurecida e em duotone magenta/roxo —
- * filtros de cor estáticos e gradientes; blur e scanlines (blend) só no modo completo.
+ * filtros de cor estáticos e gradientes; blur e scanlines só no modo completo.
  */
 function ImpactBackdrop() {
   return (

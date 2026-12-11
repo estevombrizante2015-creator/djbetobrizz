@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { Suspense, lazy, useCallback, useRef, useState, type AnimationEvent } from "react";
 import { useExperience } from "@/components/Effects/ExperienceContext";
 import { cn, imageProps } from "@/lib/utils";

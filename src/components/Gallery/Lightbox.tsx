@@ -10,7 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { AnimatePresence, animate, useDragControls, useMotionValue, type DragControls, type MotionValue, type PanInfo, type Variants } from "motion/react";
 import * as m from "motion/react-m";
 import type { Photo } from "@/data/types";

@@ -5,7 +5,7 @@ export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-const FALLBACK_META: ImageMeta = { width: 1600, height: 1067, blurDataURL: "" };
+const FALLBACK_META: ImageMeta = { width: 1600, height: 1067, v: "", blurDataURL: "" };
 
 /**
  * Dimensões + blur placeholder de uma imagem em public/images.

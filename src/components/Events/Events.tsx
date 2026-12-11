@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/Image";
 import { events } from "@/data/events";
 import { phrases } from "@/data/content";
 import type { EventItem, Photo } from "@/data/types";
