@@ -43,3 +43,4 @@ next-env.d.ts
 
 # arquivos temporários de ferramentas
 .claude-tmp/
+/motion-graphics-main

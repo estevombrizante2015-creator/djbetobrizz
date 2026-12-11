@@ -32,7 +32,6 @@ cdp.on("LayerTree.layerTreeDidChange", (e) => {
 for (const id of ["#eventos", "#tipos-de-evento", "#galeria"]) {
   await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "start" }), id);
   await page.waitForTimeout(1500);
-  // mark nodes inside the section
   await page.evaluate((s) => {
     document.querySelectorAll("[data-probe]").forEach((e) => e.removeAttribute("data-probe"));
     document.querySelector(s).querySelectorAll("*").forEach((e) => e.setAttribute("data-probe", ""));

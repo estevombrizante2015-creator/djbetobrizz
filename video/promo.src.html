@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetoBrizz Promo</title>
+<!--
+  Vídeo promocional DJ BetoBrizz — 1080×1920 (9:16), 20 s, 128 BPM.
+  Fonte legível: este arquivo. `node video/build.mjs` gera video/promo.html com fontes e imagens embutidas.
+  Contrato: window.VIDEO = {w, h, duration}; window.seek(t) desenha o quadro do tempo t (função pura do tempo);
+  window.buildAudio(ctx) agenda a trilha inteira em qualquer (Offline)AudioContext.
+-->
+<style>
+@font-face{font-family:'Orbitron';font-weight:900;src:url(fonts/orbitron-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:800;src:url(fonts/orbitron-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:700;src:url(fonts/rajdhani-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(fonts/instrument-serif-italic.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:100 800;src:url(fonts/jetbrains-mono-var.woff2) format('woff2')}
+@font-face{font-family:'Yellowtail';font-weight:400;src:url(fonts/yellowtail.woff2) format('woff2')}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;height:100%;overflow:hidden}
+#wrap{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050505;color:#fff;font-family:'Inter',sans-serif}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.abs{position:absolute}
+.nw{white-space:nowrap}
+.cx{left:0;width:1080px;text-align:center}
+.orb{font-family:'Orbitron';font-weight:900}
+.mono{font-family:'JetBrains Mono';font-weight:500}
+.raj{font-family:'Rajdhani';font-weight:700;text-transform:uppercase}
+.serif{font-family:'Instrument Serif';font-style:italic;font-weight:400}
+.ib{display:inline-block}
+.m{display:inline-block;overflow:hidden;vertical-align:top;padding:.05em .03em 0}
+.m>i{display:inline-block;font-style:inherit}
+
+/* 1 · abertura */
+#grid{background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:60px 60px;background-position:30px 0}
+#spark{left:540px;top:960px;width:26px;height:26px;border-radius:50%;background:#FF2414}
+#s1label{top:860px;font-size:28px;letter-spacing:.2em;color:rgba(255,255,255,.8)}
+#flood{left:0;width:1080px;background:#FF2414}
+
+/* 2 · marca */
+#kicker2{font-size:30px;letter-spacing:.32em;color:#0a0910;font-weight:700}
+#name{color:#0a0910;line-height:1}
+.nl{display:flex;justify-content:center}
+.nlw{display:inline-flex;align-items:center}
+.vh{display:inline-block;width:.86em;height:.86em;margin:0 .03em 0 .05em}
+#tag2{font-size:74px;color:#0a0910}
+#vinyl{left:0;top:0}
+#vinyl svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* 3 · tipografia */
+.row{left:-200px;font-size:150px;color:transparent;-webkit-text-stroke:2px rgba(255,36,20,.34);line-height:1}
+.cap{font-size:40px;letter-spacing:.34em}
+.word{line-height:1.12}
+#vf path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:square}
+.vfl{font-size:28px;letter-spacing:.16em;color:#fff}
+.eq{bottom:0;width:38px;background:#FF2414;transform-origin:50% 100%}
+#card{left:180px;top:200px;width:720px;height:1080px;border-radius:28px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+#card img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;transform-origin:50% 30%}
+#card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,16,0) 45%,rgba(10,9,16,.92) 92%)}
+#exp{top:1080px;font-size:86px;color:#fff}
+#script{font-family:'Yellowtail';color:#FF1493;text-shadow:0 0 26px rgba(255,20,147,.55);line-height:1.3;transform-origin:50% 60%}
+#hline{height:6px;background:#FF1493;border-radius:3px}
+
+/* 4 · DJ + VJ */
+#cubes{left:0;top:0}
+#k4{top:300px;font-size:36px;letter-spacing:.34em;color:#00E5FF}
+#t4{top:350px;line-height:1.1}
+#s4serif{font-size:70px;color:#fff}
+
+/* 5/6 · eventos + site */
+#frame{left:0;top:0;overflow:hidden;background:#fff;border-style:solid}
+#frame .ph,#frame .scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#frame .scr{object-position:50% 0}
+#fgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,8,0) 38%,rgba(5,5,8,.9) 86%)}
+#flash{position:absolute;inset:0;background:#fff}
+#camLbl{left:22px;top:22px;padding:10px 16px;border-radius:10px;background:rgba(5,5,8,.62);font-size:22px;letter-spacing:.14em}
+#camNum{right:22px;top:22px;padding:10px 16px;border-radius:10px;background:rgba(5,5,8,.62);font-size:22px;letter-spacing:.14em}
+#k5{left:140px;top:820px;font-size:40px;letter-spacing:.3em;color:#00E5FF}
+.li{left:140px;font-family:'Orbitron';font-weight:900;font-size:74px;line-height:1}
+#mark5{left:104px;width:12px;height:70px;background:#FF2414}
+.ghost{left:260px;top:250px;width:560px;height:1212px;border:12px solid #15131c;border-radius:66px;overflow:hidden;background:#000}
+.ghost img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.ghost .gd{position:absolute;inset:0;background:rgba(5,5,8,.45)}
+#island{left:50%;top:14px;width:132px;height:36px;margin-left:-66px;border-radius:18px;background:#000}
+#btnGlow{border-radius:40px;background:rgba(255,36,20,.5);box-shadow:0 0 40px rgba(255,36,20,.8)}
+#finger{width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(255,255,255,.38);border:4px solid #fff}
+#ripple{width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid #fff}
+#dim{position:absolute;inset:0;background:#000}
+#chat{left:70px;top:860px;width:940px;background:#121019;border:1px solid rgba(255,255,255,.12);border-radius:38px;box-shadow:0 40px 90px rgba(0,0,0,.65);overflow:hidden}
+.chHead{display:flex;align-items:center;gap:22px;padding:26px 30px;border-bottom:1px solid rgba(255,255,255,.08)}
+.chHead img{width:78px;height:78px;border-radius:50%;object-fit:cover}
+.chName{font-weight:700;font-size:34px}
+.chSub{font-weight:500;font-size:24px;color:#b3b0c4;margin-top:4px}
+.chBody{padding:30px 30px 12px;min-height:150px}
+.bub{margin-left:auto;max-width:740px;width:max-content;padding:22px 28px 14px;border-radius:28px 28px 8px 28px;background:linear-gradient(135deg,#FF2414,#FF1493);font-weight:500;font-size:34px;line-height:1.36}
+.meta{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;font-size:22px;color:rgba(255,255,255,.85)}
+#caretM{display:inline-block;width:3px;height:36px;margin-left:3px;vertical-align:-6px;background:#fff}
+.chIn{display:flex;align-items:center;gap:18px;padding:16px 30px 30px}
+.fld{flex:1;padding:22px 28px;border-radius:40px;background:#1c1925;font-weight:500;font-size:28px;color:#7d7990}
+#send{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#FF2414,#FF1493);display:flex;align-items:center;justify-content:center}
+#toast{left:0;width:1080px;top:150px;display:flex;justify-content:center}
+#toast .tin{display:flex;align-items:center;gap:16px;padding:18px 30px 18px 20px;border-radius:44px;background:#15121f;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5);font-weight:700;font-size:30px}
+#toast .tok{width:46px;height:46px;border-radius:50%;background:#00E5FF;display:flex;align-items:center;justify-content:center}
+
+/* 7 · final */
+#logo{left:90px;top:470px;width:900px}
+#rule{top:880px;height:2px;background:rgba(255,255,255,.35)}
+#tag7{top:905px;font-size:68px;color:#fff}
+#url{top:1040px;font-family:'JetBrains Mono';font-weight:700;font-size:46px;letter-spacing:.12em}
+#caretU{display:inline-block;width:.6em;height:1em;vertical-align:-.12em;margin-left:.08em;background:#FF2414}
+.sub7{font-size:34px;letter-spacing:.24em;color:#b3b0c4}
+#chip{top:1280px;display:flex;justify-content:center}
+#chip .cin{padding:24px 46px;border:3px solid #FF2414;border-radius:60px;background:rgba(255,36,20,.12);font-family:'Rajdhani';font-weight:700;font-size:36px;letter-spacing:.24em}
+#dot{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff}
+#ring{width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:4px solid #fff}
+
+/* textura + HUD */
+#vig{background:radial-gradient(ellipse 80% 62% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+#grain{mix-blend-mode:overlay;opacity:.16;background-size:256px 256px}
+#hud{font-family:'JetBrains Mono';font-weight:500;font-size:22px;letter-spacing:.12em;opacity:.58}
+#hud path{fill:none;stroke:currentColor;stroke-width:3}
+#hudTL{left:66px;top:58px}
+#hudTR{right:66px;top:58px}
+#hudBL{left:66px;bottom:56px}
+#hudBR{right:66px;bottom:56px;display:flex;align-items:center;gap:12px}
+#rec{width:14px;height:14px;border-radius:50%;background:#FF2414}
+
+/* prévia */
+#ui{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#111;color:#ddd;font:14px system-ui,sans-serif}
+#ui button{width:44px;height:36px;border:0;border-radius:8px;background:#FF2414;color:#fff;font-size:16px;cursor:pointer}
+#ui input[type=range]{flex:1}
+#ui label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#time{width:64px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+
+  <!-- 1 · ABERTURA -->
+  <div class="L" id="s1">
+    <div class="L" id="grid"></div>
+    <div class="abs" id="spark"></div>
+    <svg class="abs" id="wave" width="1080" height="600" viewBox="0 0 1080 600" style="left:0;top:660px"><path id="wavePath" fill="none" stroke="#FF2414" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs mono nw cx" id="s1label"></div>
+    <div class="abs" id="flood"></div>
+  </div>
+
+  <!-- 2 · MARCA -->
+  <div class="L" id="s2">
+    <div class="L" id="s2cam">
+      <div class="abs mono nw cx" id="kicker2"></div>
+      <div class="abs cx orb nw" id="name">
+        <div class="nl"><span class="nlw" id="nl1w"><span class="m"><i>B</i></span><span class="m"><i>E</i></span><span class="m"><i>T</i></span><span class="vh" id="vhome"></span></span></div>
+        <div class="nl"><span class="nlw" id="nl2w"><span class="m"><i>B</i></span><span class="m"><i>R</i></span><span class="m"><i>I</i></span><span class="m"><i>Z</i></span><span class="m"><i>Z</i></span></span></div>
+      </div>
+      <div class="abs cx serif nw" id="tag2"><span class="m"><i id="tag2i">Music • Video • Entertainment</i></span></div>
+    </div>
+  </div>
+
+  <!-- disco de vinil: o "O" de BETO que vira o fundo da cena 3 -->
+  <div class="abs" id="vinyl">
+    <svg viewBox="-100 -100 200 200">
+      <circle r="100" fill="#fff"/>
+      <circle r="93.5" fill="#0c0c10"/>
+      <g id="vrot">
+        <g id="grooves"></g>
+        <path d="M0 0 L-88 -26 A92 92 0 0 1 -60 -70 Z" fill="rgba(255,255,255,.035)"/>
+        <circle r="27" fill="#FF2414"/>
+        <circle r="20" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/>
+        <rect x="-1.6" y="-25" width="3.2" height="9" rx="1.6" fill="#fff"/>
+        <circle r="3.2" fill="#0c0c10"/>
+      </g>
+      <path d="M0 0 L46 -82 A94 94 0 0 1 72 -60 Z" fill="rgba(255,255,255,.07)"/>
+      <path d="M0 0 L-46 82 A94 94 0 0 1 -72 60 Z" fill="rgba(255,255,255,.05)"/>
+      <g id="arm"><line x1="0" y1="0" x2="50" y2="-72" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle r="11" fill="#fff"/><circle r="4.5" fill="#0c0c10"/></g>
+    </svg>
+  </div>
+
+  <!-- 3 · TIPOGRAFIA -->
+  <div class="L" id="s3a">
+    <div class="L" id="rows"></div>
+    <div class="abs raj nw cx cap" id="cap1" style="color:rgba(255,255,255,.75)">01 // Sound</div>
+    <div class="abs orb nw cx word" id="w1" style="color:#FF2414"><span class="ib" id="w1i">MÚSICA</span></div>
+  </div>
+  <div class="L" id="s3b">
+    <div class="L" id="vfw">
+      <svg class="L" id="vf" viewBox="0 0 1080 1920"><path d="M110 720 V630 H200"/><path d="M880 630 H970 V720"/><path d="M110 1200 V1290 H200"/><path d="M880 1290 H970 V1200"/></svg>
+      <div class="abs mono vfl nw" style="left:120px;top:570px"><span id="recDot" class="ib" style="width:16px;height:16px;border-radius:50%;background:#fff;margin-right:12px"></span>REC</div>
+      <div class="abs mono vfl nw" style="right:110px;top:570px">1080 × 1920</div>
+    </div>
+    <div class="abs raj nw cx cap" id="cap2" style="color:#fff">02 // Visual</div>
+    <div class="abs orb nw cx word" id="w2" style="color:#fff"><span class="ib" id="w2i">IMAGEM</span></div>
+  </div>
+  <div class="L" id="s3c">
+    <div class="abs raj nw cx cap" id="cap3" style="color:#FF2414">03 // Energy</div>
+    <div class="abs orb nw cx word" id="w3" style="color:#0a0910"><span class="ib" id="w3i">ENERGIA</span></div>
+    <div class="abs" id="eqbox" style="left:0;width:1080px;height:200px"></div>
+  </div>
+  <div class="L" id="s3d">
+    <div class="abs" id="card"><img id="cardImg" src="assets/perfil.webp" alt=""><div class="shade"></div></div>
+    <div class="abs cx serif nw" id="exp"><span class="m"><i id="expi">uma experiência</i></span></div>
+    <div class="abs cx nw" id="scriptw"><span class="ib" id="script">inesquecível</span></div>
+    <svg class="abs" id="swash" width="1080" height="160" viewBox="0 0 1080 160" style="left:0;top:1400px"><path id="swashPath" d="M200 92 C380 132 650 118 900 52" fill="none" stroke="#FF1493" stroke-width="7" stroke-linecap="round"/></svg>
+  </div>
+  <div class="abs" id="hline"></div>
+
+  <!-- 4 · DJ + VJ -->
+  <canvas class="abs" id="cubes" width="1080" height="1920"></canvas>
+  <div class="L" id="s4">
+    <div class="abs raj nw cx" id="k4"></div>
+    <div class="abs orb nw cx" id="t4"><span class="ib" id="t4i">DJ + VJ</span></div>
+    <div class="abs cx serif nw" id="s4serif"><span class="m"><i id="s4i">uma experiência audiovisual</i></span></div>
+  </div>
+
+  <!-- 5/6 · EVENTOS + O SITE -->
+  <div class="L" id="grp6">
+    <div class="L" id="cam3d">
+      <div class="abs ghost" id="ghostA"><img src="assets/site-eventos.webp" alt=""><div class="gd"></div></div>
+      <div class="abs ghost" id="ghostB"><img src="assets/site-tipos-de-evento.webp" alt=""><div class="gd"></div></div>
+      <div class="abs" id="frame">
+        <img class="ph" src="assets/ev01-pista-dourada.webp" alt="">
+        <img class="ph" src="assets/ev02-telao-vermelho.webp" alt="">
+        <img class="ph" src="assets/ev03-moving-heads.webp" alt="">
+        <img class="ph" src="assets/ev04-pista-magenta.webp" alt="">
+        <img class="ph" src="assets/ev05-controladora.webp" alt="">
+        <img class="ph" src="assets/ev06-palco-telas-retro.webp" alt="">
+        <img class="ph" src="assets/ev07-pista-lotada-feixes.webp" alt="">
+        <img class="ph" src="assets/ev08-set-pioneer.webp" alt="">
+        <img class="ph" src="assets/ev09-pista-danca.webp" alt="">
+        <img class="ph" src="assets/ev10-mixagem-close.webp" alt="">
+        <div id="fgrad"></div>
+        <div class="abs mono nw" id="camLbl"></div>
+        <div class="abs mono nw" id="camNum"></div>
+        <img class="scr" id="screen" src="assets/site-hero.webp" alt="">
+        <div class="abs" id="island"></div>
+        <div class="abs" id="btnGlow"></div>
+        <div class="abs" id="ripple"></div>
+        <div class="abs" id="finger"></div>
+        <div id="dim"></div>
+        <div id="flash"></div>
+      </div>
+    </div>
+    <div class="L" id="s5txt">
+      <div class="abs raj nw" id="k5">Para qual evento?</div>
+      <div class="abs" id="mark5"></div>
+      <div class="abs nw li" id="li0">FESTAS</div>
+      <div class="abs nw li" id="li1">CORPORATIVOS</div>
+      <div class="abs nw li" id="li2">FLASHBACK</div>
+      <div class="abs nw li" id="li3">ANIVERSÁRIOS</div>
+    </div>
+    <div class="abs" id="chat">
+      <div class="chHead"><img src="assets/avatar.webp" alt=""><div><div class="chName">Beto Brizz DJ</div><div class="chSub">WhatsApp</div></div></div>
+      <div class="chBody"><div class="bub" id="bub"><span id="msg"></span><span id="caretM"></span><div class="meta"><span>agora</span><span id="ticks" class="ib"><svg width="40" height="24" viewBox="0 0 40 24" style="display:block"><path d="M3 13 L9 19 L21 5 M17 17 L19 19 L31 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></div>
+      <div class="chIn"><div class="fld">Mensagem</div><div id="send"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M4 12 L20 4 L14 20 L11 13 Z" fill="#fff"/></svg></div></div>
+    </div>
+    <div class="abs" id="toast"><div class="tin"><span class="tok"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#0a0910" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Mensagem enviada</div></div>
+  </div>
+
+  <!-- 7 · FINAL -->
+  <div class="L" id="s7">
+    <canvas class="L" id="glow7" width="1080" height="1920"></canvas>
+    <img class="abs" id="logo" src="assets/logo.webp" alt="DJ BetoBrizz">
+    <div class="abs" id="rule"></div>
+    <div class="abs cx serif nw" id="tag7"><span class="m"><i id="tag7i">Music • Video • Entertainment</i></span></div>
+    <div class="abs cx nw" id="url"><span id="urlT"></span><span id="caretU"></span></div>
+    <div class="abs cx raj nw sub7" id="sub7a" style="top:1150px">WhatsApp (19) 99644-1824</div>
+    <div class="abs cx raj nw sub7" id="sub7b" style="top:1200px">DJ &amp; VJ · Mogi Guaçu · Mogi Mirim · SP</div>
+    <div class="abs cx" id="chip"><span class="cin nw">VERIFICAR DISPONIBILIDADE</span></div>
+  </div>
+  <div class="abs" id="dot"></div>
+  <div class="abs" id="ring"></div>
+
+  <div class="L" id="vig"></div>
+  <div class="L" id="grain"></div>
+  <div class="L" id="hud">
+    <svg class="L" viewBox="0 0 1080 1920"><path d="M40 104 V40 H104"/><path d="M976 40 H1040 V104"/><path d="M40 1816 V1880 H104"/><path d="M1040 1816 V1880 H976"/></svg>
+    <div class="abs nw" id="hudTL">BETOBRIZZ // DJ &amp; VJ</div>
+    <div class="abs nw" id="hudTR"></div>
+    <div class="abs nw" id="hudBL"></div>
+    <div class="abs nw" id="hudBR"><span id="rec"></span><span id="tc"></span></div>
+  </div>
+</div>
+</div>
+
+<div id="ui">
+  <button id="play" title="Play/Pause">▶</button>
+  <input id="scrub" type="range" min="0" max="20" step="0.001" value="0">
+  <span id="time">0.00 s</span>
+  <label>Narração (opcional) <input id="voice" type="file" accept="audio/*"></label>
+</div>
+
+<script>
+/*
+  BEAT SHEET — 128 BPM, 1 tempo (beat) = 0,46875 s. Tempos em segundos (tempo musical entre colchetes).
+
+  t      [beat]  momento                                                       som
+  0.00   [0]     1 ABERTURA: fundo quase preto com grade fraca                  riser começa (0→4)
+  0.23   [0.5]   faísca vermelha aparece; pulsa nos tempos 1 e 1.5              blip agudo
+  0.94   [2]     a faísca estica numa linha + rótulo mono digitado              whoosh, ticks de digitação
+  1.13   [2.4]   a linha ondula como forma de onda (2 pulsos)                   hats
+  1.64   [3.5]   a linha se abre na vertical → inundação vermelha               whoosh
+  1.88   [4]     2 MARCA: fundo vermelho; "APRESENTANDO — DJ & VJ" digitado     IMPACTO, bumbo entra
+  2.11   [4.5]   B·E·T·(vinil)·B·R·I·Z·Z entram em máscaras a cada 1/16         blips subindo
+  3.28   [7]     linha serifada "Music • Video • Entertainment"                 blip grave
+  3.75   [8]     o vinil (o "O") se solta, gira e vai ao centro                 whoosh + riser curto
+  4.22   [9]     o vinil cresce e cobre a tela (sulcos) → 3 MÚSICA vermelho     IMPACTO, blip
+  5.16   [11]    IMAGEM branco no magenta, dentro do visor de câmera            obturador
+  6.09   [13]    ENERGIA preto no creme, barras de EQ                           blip
+  7.03   [15]    retrato + "uma experiência" + "inesquecível" escrito à mão     breakdown (sem bumbo), pad, brilho
+  8.79   [18.75] o sublinhado vira uma linha reta que desce até o horizonte     whoosh, rufo de caixa + riser
+  9.38   [20]    4 DJ + VJ: câmera inclina e revela um campo de cubos (pista    IMPACTO leve, bumbo volta
+                 de LED) que ondula a cada bumbo; "DJ + VJ" bate em 20.75
+ 11.95   [25.5]  o cubo central sobe; seu topo voa até a câmera e vira moldura  whoosh
+ 12.19   [26]    5 EVENTOS: fotos reais trocando a cada 1/8; lista bate em      ticks nas trocas, blips
+                 26.5 FESTAS · 27.5 CORPORATIVOS · 28.5 FLASHBACK · 29.5 ANIVERSÁRIOS
+ 14.30   [30.5]  a moldura vira um celular com o site                           whoosh
+ 14.53   [31]    6 O SITE: telas do site se abrem em leque atrás                whoosh leve
+ 15.00   [32]    toque em "VERIFICAR DISPONIBILIDADE"                           clique
+ 15.47   [33]    conversa do WhatsApp sobe; mensagem real é digitada            ticks, riser (33.5→37.75)
+ 16.64   [35.5]  enviada ✓✓ + aviso "Mensagem enviada"                          ping
+ 17.11   [36.5]  tudo se recolhe num ponto; o ponto viaja até o "O" do logo     whoosh, bateria sai
+ 17.70   [37.75] pulso de anel; o vinil do logo aparece em volta do ponto       blip
+ 17.81   [38]    7 FINAL: logo se abre; régua; slogan; URL digitada (39.25)     IMPACTO + acorde que se apaga
+ 19.20   [41]    contatos + "VERIFICAR DISPONIBILIDADE"                         blip
+ 20.00           fim
+*/
+
+// ---------- helpers (da skill) ----------
+function spring(t, w = 14, z = 0.82) {
+  if (t <= 0) return 0;
+  if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+const track = (v0, keys) => t => { let v = v0, p = v0; for (const [tk, val, w, z] of keys) { v += (val - p) * spring(t - tk, w, z); p = val; } return v; };
+const kf = keys => t => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) { const [a, va] = keys[i - 1], [b, vb, e = ease] = keys[i]; if (t <= b) return lerp(va, vb, e((t - a) / (b - a))); } return keys[keys.length - 1][1]; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const expoOut = x => (x = clamp(x), x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const expoIn = x => (x = clamp(x), x === 0 ? 0 : Math.pow(2, 10 * x - 10));
+
+// ---------- tempo musical ----------
+const W = 1080, H = 1920, BPM = 128, B = 60 / BPM, DUR = 20;
+const bt = n => n * B;                                  // tempo musical → segundos
+const sb = (t, a, c) => seg(t, bt(a), bt(c));           // progresso 0..1 entre dois tempos musicais
+const sp = (t, a, w, z) => spring(t - bt(a), w, z);     // mola disparada num tempo musical
+const type = (s, t, a, c) => s.slice(0, Math.round(s.length * sb(t, a, c)));
+const RENDER = new URLSearchParams(location.search).has('render');
+
+const $ = id => document.getElementById(id);
+const show = (el, on) => { const v = on ? '' : 'none'; if (el.style.display !== v) el.style.display = v; };
+const tf = (el, s) => { el.style.transform = s; };
+const op = (el, o) => { el.style.opacity = o; };
+const px = (el, o) => { for (const k in o) el.style[k] = o[k] + 'px'; };
+/** posição de um elemento em coordenadas do palco (ignora transforms, que é o que queremos) */
+function rel(el) { let x = 0, y = 0; for (let e = el; e && e.id !== 'stage'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
+function fitWidth(el, target) { el.style.fontSize = '100px'; const f = 100 * target / el.offsetWidth; el.style.fontSize = f + 'px'; return f; }
+
+const E = {};   // cache de elementos
+const ids = ['stage', 's1', 'grid', 'spark', 'wave', 'wavePath', 's1label', 'flood', 's2', 's2cam', 'kicker2', 'name', 'tag2', 'tag2i', 'vinyl', 'vrot', 'arm', 'grooves',
+  's3a', 'rows', 'cap1', 'w1', 's3b', 'vfw', 'recDot', 'cap2', 'w2', 's3c', 'cap3', 'w3', 'eqbox', 's3d', 'card', 'cardImg', 'exp', 'expi', 'scriptw', 'script', 'swash', 'swashPath', 'hline',
+  'cubes', 's4', 'k4', 't4', 's4serif', 's4i', 'grp6', 'cam3d', 'ghostA', 'ghostB', 'frame', 'fgrad', 'camLbl', 'camNum', 'screen', 'island', 'btnGlow', 'ripple', 'finger', 'dim', 'flash',
+  's5txt', 'k5', 'mark5', 'li0', 'li1', 'li2', 'li3', 'chat', 'bub', 'msg', 'caretM', 'ticks', 'send', 'toast',
+  's7', 'glow7', 'logo', 'rule', 'tag7', 'tag7i', 'url', 'urlT', 'caretU', 'sub7a', 'sub7b', 'chip', 'dot', 'ring', 'grain', 'hud', 'hudTR', 'hudBL', 'rec', 'tc'];
+
+// ---------- dados reais (src/config/site.ts, src/data/*) ----------
+const PHOTO_LABELS = ['PISTA LOTADA', 'DJ + TELÃO', 'LUZ & SOM', 'AO VIVO', 'MIXAGEM AO VIVO', 'PALCO COMPLETO', 'ENERGIA', 'SET', 'PISTA CHEIA', 'MIXAGEM'];
+const MSG = 'Olá Beto! Vi seu site e gostaria de verificar sua disponibilidade para uma data.';
+const URL_TXT = 'WWW.DJBETOBRIZZ.CLUB';
+const SCENES = [[0, 'ABERTURA'], [4, 'MARCA'], [9, 'TIPOGRAFIA'], [20, 'DJ + VJ'], [26, 'EVENTOS'], [30.75, 'O SITE'], [37, 'CONTATO']];
+
+// geometria
+const FR = { x: 80, y: 250, w: 920, h: 1180, r: 28, bw: 3 };          // moldura das fotos
+const PH = { x: 260, y: 250, w: 560, h: 1212, r: 66, bw: 12 };        // celular
+const SCR = { w: PH.w - 2 * PH.bw, h: PH.h - 2 * PH.bw };
+const PSC = Math.max(SCR.w / 780, SCR.h / 1688), POX = (SCR.w - 780 * PSC) / 2;   // print do site: 780×1688
+const BTN = { x: 33 * PSC + POX, y: 1152 * PSC, w: 714 * PSC, h: 110 * PSC };       // botão "Verificar disponibilidade" no print
+const LOGO = { x: 90, y: 470, w: 900, h: 900 * 564 / 1578 };
+const VIN = { x: LOGO.x + 0.5577 * LOGO.w, y: LOGO.y + 0.2695 * LOGO.h, r: 0.0745 * LOGO.w };  // o vinil do logo
+
+let VH, CT, TK, GRAIN = [], PHOTOS = [], LETTERS = [], ROWS = [], EQ = [], EQT, LI = [], GLOW_CUBES, CUBE_CTX;
+
+// ---------- cubos (cena 4) ----------
+const N = 13, HALF = 6, FOC = 1000, CX = 540, CY = 1180;
+const cubeKicks = [20, 21, 22, 23, 24, 25].map(bt);
+const camPitch = kf([[bt(20), 0], [bt(21.75), 0.62, expoOut], [bt(26), 0.82]]);
+const camYaw = kf([[bt(20), 0.55], [bt(26), -0.35]]);
+const camDist = kf([[bt(20), 16], [bt(26), 13]]);
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+function camAt(t) {
+  const p = camPitch(t), y = camYaw(t), d = camDist(t);
+  const C = [d * Math.cos(p) * Math.sin(y), d * Math.sin(p) + 1e-4, d * Math.cos(p) * Math.cos(y)];
+  const f = norm([-C[0], -C[1], -C[2]]), r = norm(cross(f, [0, 1, 0]));
+  return { C, f, r, u: cross(r, f) };
+}
+function proj(P, cm) {
+  const d = [P[0] - cm.C[0], P[1] - cm.C[1], P[2] - cm.C[2]], zc = dot3(d, cm.f);
+  return [CX + FOC * dot3(d, cm.r) / zc, CY - FOC * dot3(d, cm.u) / zc, zc];
+}
+function heightAt(i, j, t) {
+  const x = i - HALF, z = j - HALF, r = Math.hypot(x, z);
+  let h = 0.2 + 0.14 * Math.sin(x * 0.9 + t * 3.1) * Math.cos(z * 0.8 - t * 2.3);
+  for (const tk of cubeKicks) { const dt = t - tk; if (dt < 0) continue; h += 2.1 * Math.exp(-dt * 1.5) * Math.exp(-((r - 7.5 * dt) ** 2) / 1.3); }
+  if (i === HALF && j === HALF) h += 5 * expoIn(seg(t, bt(24.75), bt(25.5)));
+  return Math.max(0.06, h);
+}
+const STOPS = [[0, [40, 8, 26]], [0.3, [150, 10, 84]], [0.55, [255, 20, 147]], [0.82, [255, 36, 20]], [1, [255, 236, 230]]];
+function hcol(v) {
+  for (let i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) { const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], k = (v - a) / (b - a); return [lerp(ca[0], cb[0], k), lerp(ca[1], cb[1], k), lerp(ca[2], cb[2], k)]; }
+  return STOPS[STOPS.length - 1][1];
+}
+function drawCubes(t) {
+  const g = CUBE_CTX, cm = camAt(t), s = 0.4, list = [];
+  g.clearRect(0, 0, W, H);
+  g.drawImage(GLOW_CUBES, 0, 0);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = i - HALF, z = j - HALF, h = heightAt(i, j, t);
+    list.push([(x - cm.C[0]) ** 2 + (h / 2 - cm.C[1]) ** 2 + (z - cm.C[2]) ** 2, x, z, h]);
+  }
+  list.sort((a, b) => b[0] - a[0]);
+  g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.4)';
+  for (const [, x, z, h] of list) {
+    const P = (a, b, c) => proj([a, b, c], cm);
+    const v = [P(x - s, 0, z - s), P(x + s, 0, z - s), P(x + s, 0, z + s), P(x - s, 0, z + s), P(x - s, h, z - s), P(x + s, h, z - s), P(x + s, h, z + s), P(x - s, h, z + s)];
+    if (v.some(p => p[2] < 0.5)) continue;
+    const col = hcol(clamp(h / 2.6)), faces = [];
+    if (cm.C[0] > x + s) faces.push([[1, 2, 6, 5], 0.58]);
+    if (cm.C[0] < x - s) faces.push([[0, 3, 7, 4], 0.58]);
+    if (cm.C[2] > z + s) faces.push([[3, 2, 6, 7], 0.78]);
+    if (cm.C[2] < z - s) faces.push([[0, 1, 5, 4], 0.78]);
+    if (cm.C[1] > h) faces.push([[4, 5, 6, 7], 1]);
+    for (const [idx, k] of faces) {
+      g.beginPath();
+      idx.forEach((n, q) => q ? g.lineTo(v[n][0], v[n][1]) : g.moveTo(v[n][0], v[n][1]));
+      g.closePath();
+      g.fillStyle = `rgb(${col[0] * k | 0},${col[1] * k | 0},${col[2] * k | 0})`;
+      g.fill(); g.stroke();
+    }
+  }
+}
+function cubeTopRect() {
+  const t = bt(25.5), cm = camAt(t), h = heightAt(HALF, HALF, t), s = 0.4;
+  const pts = [[-s, h, -s], [s, h, -s], [s, h, s], [-s, h, s]].map(p => proj(p, cm));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, r: 4, bw: 0 };
+}
+
+// ---------- montagem (uma vez, depois das fontes) ----------
+function layout() {
+  for (const id of ids) E[id] = $(id);
+
+  // vinil: sulcos
+  let gr = '';
+  for (let r = 31; r < 92; r += 2.4) gr += `<circle r="${r.toFixed(1)}" fill="none" stroke="${Math.round(r) % 3 ? '#1b1b22' : '#26262f'}" stroke-width="0.9"/>`;
+  E.grooves.innerHTML = gr;
+
+  // 2 · nome
+  E.name.style.fontSize = '100px';
+  const F = 100 * 900 / $('nl2w').offsetWidth;
+  E.name.style.fontSize = F + 'px';
+  px(E.kicker2, { top: 650 });
+  px(E.name, { top: 712 });
+  px(E.tag2, { top: 712 + E.name.offsetHeight + 34 });
+  LETTERS = [...E.name.querySelectorAll('.m > i')];
+  const vh = rel($('vhome'));
+  VH = { x: vh.x + vh.w / 2, y: vh.y + vh.h / 2, d: vh.w };
+
+  // 3 · palavras
+  const word = (el, inner, target) => { const f = fitWidth($(inner), target); el.style.fontSize = f + 'px'; $(inner).style.fontSize = ''; px(el, { top: 960 - f * 1.12 / 2 }); return f; };
+  word(E.w1, 'w1i', 900); word(E.w2, 'w2i', 740); word(E.w3, 'w3i', 900);
+  px(E.cap1, { top: E.w1.offsetTop - 70 }); px(E.cap2, { top: 1310 }); px(E.cap3, { top: E.w3.offsetTop - 70 });
+  for (let i = 0; i < 11; i++) {
+    const d = document.createElement('div');
+    d.className = 'abs orb nw row'; d.textContent = 'MÚSICA MÚSICA MÚSICA MÚSICA'; d.style.top = (-70 + i * 178) + 'px';
+    E.rows.appendChild(d); ROWS.push(d);
+  }
+  const eqN = 15, eqW = 38, eqGap = 18, eq0 = (W - (eqN * eqW + (eqN - 1) * eqGap)) / 2;
+  px(E.eqbox, { top: E.w3.offsetTop + E.w3.offsetHeight + 40 });
+  for (let i = 0; i < eqN; i++) { const d = document.createElement('div'); d.className = 'abs eq'; px(d, { left: eq0 + i * (eqW + eqGap), height: 200 }); E.eqbox.appendChild(d); EQ.push(d); }
+  const R = rng(21); EQT = Array.from({ length: 64 }, () => Array.from({ length: eqN }, () => 0.25 + 0.75 * R()));
+
+  // 3d · retrato + escrita
+  const fs = fitWidth(E.script, 840);
+  px(E.scriptw, { top: 1160 });
+  E.swashLen = E.swashPath.getTotalLength();
+  E.swashPath.style.strokeDasharray = E.swashLen;
+
+  // 4 · DJ + VJ
+  fitWidth($('t4i'), 760); E.t4.style.fontSize = $('t4i').style.fontSize; $('t4i').style.fontSize = '';
+  px(E.s4serif, { top: 350 + E.t4.offsetHeight + 10 });
+
+  // 5 · fotos e lista
+  PHOTOS = [...E.frame.querySelectorAll('.ph')];
+  LI = [E.li0, E.li1, E.li2, E.li3];
+  LI.forEach((el, i) => px(el, { top: 900 + i * 104 }));
+  px(E.btnGlow, { left: BTN.x, top: BTN.y, width: BTN.w, height: BTN.h });
+  CT = cubeTopRect();
+  E.msg.textContent = MSG;                       // ✓✓ medidos com a mensagem completa
+  const tk = rel(E.ticks); TK = { x: tk.x + tk.w / 2, y: tk.y + tk.h / 2 };
+  E.msg.textContent = '';
+
+  // 7 · final
+  px(E.logo, { left: LOGO.x, top: LOGO.y, width: LOGO.w });
+  E.logo.style.transformOrigin = `${VIN.x - LOGO.x}px ${VIN.y - LOGO.y}px`;
+
+  // brilhos e granulação (desenhados uma vez)
+  const g7 = E.glow7.getContext('2d');
+  const rad = (g, x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  rad(g7, 160, 420, 900, '255,20,147', 0.24); rad(g7, 960, 1500, 950, '0,102,255', 0.2); rad(g7, VIN.x, VIN.y, 520, '255,36,20', 0.12);
+  GLOW_CUBES = document.createElement('canvas'); GLOW_CUBES.width = W; GLOW_CUBES.height = H;
+  const gc = GLOW_CUBES.getContext('2d'); rad(gc, 540, 1180, 900, '255,20,147', 0.26); rad(gc, 540, 1500, 700, '255,36,20', 0.12);
+  CUBE_CTX = E.cubes.getContext('2d');
+  const RG = rng(99);
+  for (let k = 0; k < 4; k++) {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'), im = g.createImageData(256, 256);
+    for (let i = 0; i < im.data.length; i += 4) { const v = RG() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0); GRAIN.push(`url(${c.toDataURL()})`);
+  }
+}
+
+function bgAt(b) {
+  if (b < 4) return '#050505';
+  if (b < 9) return '#FF2414';
+  if (b < 11) return '#0a0910';
+  if (b < 13) return '#FF1493';
+  if (b < 15) return '#EDEBE4';
+  if (b < 20) return '#0a0910';
+  if (b < 26) return '#050505';
+  return '#0a0910';
+}
+const rectAt = (a, c, k) => ({ x: lerp(a.x, c.x, k), y: lerp(a.y, c.y, k), w: lerp(a.w, c.w, k), h: lerp(a.h, c.h, k), r: lerp(a.r, c.r, k), bw: lerp(a.bw, c.bw, k) });
+
+// ---------- o quadro no tempo t ----------
+function seek(tt) {
+  const t = clamp(tt, 0, DUR - 1e-4), b = t / B;
+  E.stage.style.background = bgAt(b);
+
+  // 1 · ABERTURA ---------------------------------------------------------------
+  show(E.s1, b < 4);
+  if (b < 4) {
+    op(E.grid, 0.9 * ease(sb(t, 0, 1)));
+    tf(E.grid, `scale(${lerp(1.08, 1, ease(sb(t, 0, 4)))})`);
+    show(E.spark, b >= 0.5 && b < 2.1);
+    let s = sp(t, 0.5, 18, 0.5);
+    for (const k of [1, 1.5]) if (b >= k) s += 0.55 * Math.exp(-(t - bt(k)) * 10);
+    tf(E.spark, `translate(-50%,-50%) scale(${s})`);
+    show(E.wave, b >= 2);
+    if (b >= 2) {
+      const hw = 470 * sp(t, 2, 15, 0.72);
+      let A = 0;
+      if (b > 2.4) A += 90 * Math.exp(-(t - bt(2.4)) * 3.4) * clamp((t - bt(2.4)) * 30);
+      if (b > 3) A += 60 * Math.exp(-(t - bt(3)) * 4) * clamp((t - bt(3)) * 30);
+      A *= 1 - sb(t, 3.15, 3.5);
+      let d = '';
+      for (let x = -hw; x <= hw + 0.01; x += 6) { const u = hw ? x / hw : 0; d += (d ? 'L' : 'M') + (540 + x).toFixed(1) + ' ' + (300 + A * Math.sin(x * 0.032 - t * 24) * (1 - u * u)).toFixed(1); }
+      E.wavePath.setAttribute('d', d || 'M540 300');
+    }
+    E.s1label.textContent = type('betobrizz / dj & vj — 2026', t, 2.25, 3);
+    op(E.s1label, 1 - sb(t, 3.4, 3.7));
+    show(E.flood, b >= 3.5);
+    const fh = lerp(6, H + 10, expoIn(sb(t, 3.5, 4)));
+    px(E.flood, { top: 960 - fh / 2, height: fh });
+  }
+
+  // 2 · MARCA --------------------------------------------------------------------
+  show(E.s2, b >= 4 && b < 9);
+  const cs2 = lerp(1, 1.05, ease(sb(t, 4, 8)));
+  if (b >= 4 && b < 9) {
+    E.kicker2.textContent = type('APRESENTANDO — DJ & VJ', t, 4.1, 4.9);
+    const LB = [4.5, 4.75, 5, 5.5, 5.75, 6, 6.25, 6.5];   // o vinil entra em 5.25
+    LETTERS.forEach((el, i) => tf(el, `translateY(${(1 - sp(t, LB[i], 20, 0.62)) * 115}%)`));
+    tf(E.tag2i, `translateY(${(1 - sp(t, 7, 16, 0.7)) * 115}%)`);
+    const ex = expoIn(sb(t, 8, 8.7));
+    tf(E.s2cam, `translateY(${ex * 420}px) scale(${cs2})`);
+    op(E.s2cam, 1 - ex);
+  }
+
+  // vinil (cena 2 → 3)
+  const vOn = b >= 5.2 && b < 9.8;
+  show(E.vinyl, vOn);
+  if (vOn) {
+    let x = 540 + (VH.x - 540) * cs2, y = 960 + (VH.y - 960) * cs2, d = VH.d * cs2;
+    d *= Math.max(0, sp(t, 5.25, 16, 0.55));
+    const p1 = ease(sb(t, 8, 8.5));
+    x = lerp(x, 540, p1); y = lerp(y, 900, p1); d = lerp(d, d * 1.9, p1);
+    const p2 = expoIn(sb(t, 8.5, 9));
+    if (p2 > 0) { d = Math.exp(lerp(Math.log(Math.max(d, 1)), Math.log(8800), p2)); x = lerp(x, 540, p2); y = lerp(y, 3150, p2); }
+    px(E.vinyl, { left: x - d / 2, top: y - d / 2, width: d, height: d });
+    E.vrot.setAttribute('transform', `rotate(${(t * 150 + 300 * ease(sb(t, 8, 9))) % 360})`);
+    op(E.arm, 1 - sb(t, 7.9, 8.2));
+    op(E.vinyl, 1 - sb(t, 9.05, 9.7));
+  }
+
+  // 3 · MÚSICA / IMAGEM / ENERGIA / inesquecível -------------------------------
+  show(E.s3a, b >= 9 && b < 11);
+  if (b >= 9 && b < 11) {
+    tf(E.w1, `translateX(${(1 - sp(t, 9, 22, 0.62)) * 820}px)`);
+    ROWS.forEach((r, i) => tf(r, `translateX(${(i % 2 ? -1 : 1) * (t - bt(9)) * 280 + (i % 2 ? -300 : -60)}px)`));
+    op(E.rows, sb(t, 9, 9.2));
+    tf(E.rows, `scale(${lerp(1.25, 1, expoOut(sb(t, 9, 9.6)))})`);
+    tf(E.cap1, `translateY(${(1 - sp(t, 9.25, 18, 0.7)) * 50}px)`); op(E.cap1, sb(t, 9.25, 9.45));
+  }
+  show(E.s3b, b >= 11 && b < 13);
+  if (b >= 11 && b < 13) {
+    tf(E.w2, `translateY(${(1 - sp(t, 11, 22, 0.62)) * 560}px)`);
+    tf(E.vfw, `scale(${1 + 0.32 * (1 - sp(t, 11, 18, 0.6))})`);
+    op(E.recDot, Math.floor((t - bt(11)) / 0.22) % 2 ? 0.2 : 1);
+    tf(E.cap2, `translateY(${(1 - sp(t, 11.25, 18, 0.7)) * 50}px)`); op(E.cap2, sb(t, 11.25, 11.45));
+  }
+  show(E.s3c, b >= 13 && b < 15);
+  if (b >= 13 && b < 15) {
+    tf(E.w3, `translateX(${-(1 - sp(t, 13, 22, 0.62)) * 820}px)`);
+    tf(E.cap3, `translateY(${(1 - sp(t, 13.25, 18, 0.7)) * 50}px)`); op(E.cap3, sb(t, 13.25, 13.45));
+    const step = Math.floor((b - 13) * 2), st = bt(13 + step / 2), grow = sp(t, 13.25, 18, 0.7);
+    EQ.forEach((el, i) => { const v = EQT[step % 64][i], prev = EQT[(step + 63) % 64][i]; const k = lerp(v, prev, Math.exp(-(t - st) * 9)) * Math.exp(-(t - st) * 1.5); tf(el, `scaleY(${clamp(0.08 + 0.92 * k * grow, 0, 1.3)})`); });
+  }
+  show(E.s3d, b >= 15 && b < 19.8);
+  if (b >= 15 && b < 19.8) {
+    const out = expoIn(sb(t, 18.75, 19.5));
+    tf(E.card, `translateY(${-out * 260}px) scale(${lerp(1.1, 1, expoOut(sb(t, 15, 15.7)))})`);
+    op(E.card, sb(t, 15, 15.12) * (1 - out));
+    tf(E.cardImg, `scale(${lerp(1.14, 1, ease(sb(t, 15, 19.5)))})`);
+    tf(E.expi, `translateY(${(1 - sp(t, 15.5, 16, 0.72)) * 115}%)`);
+    tf(E.exp, `translateY(${-out * 260}px)`); op(E.exp, 1 - out);
+    const w = ease(sb(t, 16, 17.6));
+    E.script.style.clipPath = `inset(-30% ${((1 - w) * 116 - 10).toFixed(2)}% -30% -8%)`;
+    tf(E.scriptw, `translateY(${-out * 260}px) rotate(-5deg)`); op(E.scriptw, 1 - out);
+    E.swashPath.style.strokeDashoffset = E.swashLen * (1 - expoOut(sb(t, 17.5, 18.25)));
+    op(E.swash, 1 - sb(t, 18.75, 18.95));
+  }
+  // a linha magenta: do sublinhado ao horizonte dos cubos
+  const hOn = b >= 18.75 && b < 20.5;
+  show(E.hline, hOn);
+  if (hOn) {
+    const p = ease(sb(t, 18.75, 19.75)), wl = lerp(700, 1080, expoOut(sb(t, 18.75, 19.4)));
+    px(E.hline, { left: 540 - wl / 2, width: wl, top: lerp(1490, CY - 3, p) });
+    op(E.hline, 1 - sb(t, 20, 20.45));
+  }
+
+  // 4 · DJ + VJ --------------------------------------------------------------------
+  const cOn = b >= 20 && b < 26;
+  show(E.cubes, cOn);
+  if (cOn) { drawCubes(t); op(E.cubes, sb(t, 20, 20.3) * (1 - sb(t, 25.5, 25.95))); }
+  show(E.s4, b >= 20.4 && b < 26);
+  if (b >= 20.4 && b < 26) {
+    const out = expoIn(sb(t, 25.2, 25.8));
+    E.k4.textContent = type('DJ + VJ EM MOVIMENTO', t, 20.5, 21.25);
+    tf(E.k4, `translateY(${-out * 300}px)`); op(E.k4, 1 - out);
+    tf(E.t4, `translateY(${-out * 300}px) scale(${1 + 0.9 * (1 - sp(t, 20.75, 18, 0.6))})`);
+    op(E.t4, sb(t, 20.75, 20.9) * (1 - out));
+    tf(E.s4i, `translateY(${(1 - sp(t, 21.5, 16, 0.72)) * 115}%)`);
+    tf(E.s4serif, `translateY(${-out * 300}px)`); op(E.s4serif, 1 - out);
+  }
+
+  // 5/6 · moldura → celular ------------------------------------------------------------
+  const fOn = b >= 25.5 && b < 37.1;
+  show(E.grp6, fOn);
+  if (fOn) {
+    let g;
+    if (b < 26) g = rectAt(CT, FR, expoOut(sb(t, 25.5, 26)));
+    else if (b < 30.5) g = FR;
+    else g = rectAt(FR, PH, clamp(sp(t, 30.5, 15, 0.78), 0, 1.04));
+    px(E.frame, { left: g.x, top: g.y, width: g.w, height: g.h, borderRadius: g.r, borderWidth: g.bw });
+    const k = clamp((b - 30.5) / 0.5);
+    E.frame.style.borderColor = `rgb(${lerp(255, 21, k) | 0},${lerp(255, 19, k) | 0},${lerp(255, 28, k) | 0})`;
+
+    // fotos
+    const slot = clamp(Math.floor((b - 26) * 2), 0, 9), sStart = bt(26 + slot / 2);
+    PHOTOS.forEach((im, i) => show(im, b >= 26 && i === slot && b < 31));
+    if (b >= 26) tf(PHOTOS[slot], `scale(${lerp(1.12, 1, expoOut((t - sStart) / bt(0.5)))})`);
+    show(E.fgrad, b >= 26 && b < 31); op(E.fgrad, 1 - sb(t, 30.4, 30.8));
+    show(E.camLbl, b >= 26 && b < 30.5); show(E.camNum, b >= 26 && b < 30.5);
+    E.camLbl.textContent = `CAM ${String(slot + 1).padStart(2, '0')} · ${PHOTO_LABELS[slot]}`;
+    E.camNum.textContent = `${String(slot + 1).padStart(2, '0')}/10`;
+    const fl = b < 26 ? 1 : b < 26.5 ? 0.9 * Math.exp(-(t - bt(26)) * 9) : b < 30.5 ? 0.32 * Math.exp(-(t - sStart) * 14) : 0;
+    show(E.flash, fl > 0.003); op(E.flash, fl);
+    E.frame.style.background = b < 26 ? '#fff' : '#000';
+
+    // site no celular
+    show(E.screen, b >= 30.55); op(E.screen, sb(t, 30.55, 30.9));
+    show(E.island, b >= 30.8);
+    show(E.btnGlow, b >= 32); op(E.btnGlow, b >= 32 ? 0.95 * Math.exp(-(t - bt(32)) * 2.6) : 0);
+    const fgOn = b >= 31.4 && b < 33;
+    show(E.finger, fgOn); show(E.ripple, b >= 32 && b < 33);
+    if (fgOn) {
+      const m = clamp(sp(t, 31.5, 12, 0.85), 0, 1.05), fx = lerp(SCR.w - 60, BTN.x + BTN.w / 2 + 40, m), fy = lerp(SCR.h - 120, BTN.y + BTN.h / 2, m);
+      const press = b < 32 ? 0 : b < 32.1 ? sb(t, 32, 32.1) : 1 - sb(t, 32.1, 32.45);
+      px(E.finger, { left: fx, top: fy }); px(E.ripple, { left: fx, top: fy });
+      tf(E.finger, `scale(${1 - 0.2 * press})`);
+      op(E.finger, sb(t, 31.4, 31.6) * (1 - sb(t, 32.55, 32.85)));
+      const rp = expoOut(sb(t, 32, 32.8)); tf(E.ripple, `scale(${lerp(0.6, 3.2, rp)})`); op(E.ripple, 0.9 * (1 - rp));
+    }
+    show(E.dim, b >= 33); op(E.dim, 0.38 * sb(t, 33, 33.6));
+
+    // leque de telas + inclinação 3D
+    const fan = b >= 31 ? sp(t, 31, 14, 0.7) : 0;
+    show(E.ghostA, b >= 30.9); show(E.ghostB, b >= 30.9);
+    tf(E.ghostA, `translate(${-235 * fan}px,${40 * fan}px) rotate(${-9 * fan}deg) scale(${1 - 0.08 * fan})`); op(E.ghostA, 0.7 * clamp(fan));
+    tf(E.ghostB, `translate(${235 * fan}px,${40 * fan}px) rotate(${9 * fan}deg) scale(${1 - 0.08 * fan})`); op(E.ghostB, 0.7 * clamp(fan));
+    if (b >= 31) {
+      const tl = sp(t, 31, 9, 0.9), back = sp(t, 33, 14, 0.85);
+      E.cam3d.style.transformOrigin = '540px 856px';
+      tf(E.cam3d, `translateY(${-80 * back}px) scale(${1 - 0.1 * back}) perspective(2600px) rotateY(${-10 * tl + 6 * back}deg) rotateX(${4 * tl}deg)`);
+    } else tf(E.cam3d, 'none');
+
+    // lista de eventos
+    show(E.s5txt, b >= 26 && b < 30.9);
+    if (b >= 26 && b < 30.9) {
+      const out = expoIn(sb(t, 30.2, 30.65));
+      tf(E.k5, `translateX(${(1 - sp(t, 26.1, 18, 0.7)) * -400 - out * 700}px)`); op(E.k5, sb(t, 26.1, 26.3));
+      let cur = -1;
+      LI.forEach((el, i) => { const at = 26.5 + i; if (b >= at - 0.05) cur = i; tf(el, `translateX(${(1 - sp(t, at, 20, 0.62)) * -760 - out * 900}px)`); op(el, b < at ? 0 : 1); });
+      LI.forEach((el, i) => { if (b >= 26.5 + i) el.style.color = i === cur ? '#fff' : 'rgba(255,255,255,.5)'; });
+      show(E.mark5, cur >= 0);
+      if (cur >= 0) { px(E.mark5, { top: 900 + cur * 104 + 2 }); tf(E.mark5, `translateX(${-out * 900}px) scaleY(${sp(t, 26.5 + cur, 22, 0.6)})`); }
+    }
+
+    // conversa
+    show(E.chat, b >= 32.9);
+    if (b >= 32.9) {
+      tf(E.chat, `translateY(${(1 - sp(t, 33, 14, 0.78)) * 980}px)`);
+      E.msg.textContent = type(MSG, t, 33.3, 35.25);
+      show(E.caretM, b < 35.4 && (b < 35.25 || Math.floor(t / 0.2) % 2 === 0));
+      show(E.ticks, b >= 35.5); if (b >= 35.5) tf(E.ticks, `scale(${sp(t, 35.5, 20, 0.55)})`);
+      const sendP = b < 35.35 ? 0 : b < 35.45 ? sb(t, 35.35, 35.45) : 1 - sb(t, 35.45, 35.75);
+      tf(E.send, `scale(${1 - 0.18 * sendP})`);
+    }
+    show(E.toast, b >= 35.5);
+    if (b >= 35.5) tf(E.toast, `translateY(${(1 - sp(t, 35.5, 16, 0.7)) * -320}px)`);
+
+    // recolhe tudo num ponto (os ✓✓)
+    if (b >= 36.5) {
+      const p = expoIn(sb(t, 36.5, 37.05));
+      E.grp6.style.transformOrigin = `${TK.x}px ${TK.y}px`;
+      tf(E.grp6, `scale(${1 - 0.92 * p})`); op(E.grp6, 1 - p);
+    } else { tf(E.grp6, 'none'); op(E.grp6, 1); }
+  }
+
+  // ponto que viaja até o vinil do logo + anel
+  show(E.dot, b >= 36.5 && b < 38.15);
+  if (b >= 36.5 && b < 38.15) {
+    const x0 = TK.x, y0 = TK.y, m = ease(sb(t, 37, 37.75));
+    px(E.dot, { left: lerp(x0, VIN.x, m) - Math.sin(Math.PI * m) * 220, top: lerp(y0, VIN.y, m) });
+    tf(E.dot, `scale(${sp(t, 36.5, 18, 0.6) * (1 + 0.35 * Math.sin(Math.PI * m))})`);
+    op(E.dot, 1 - sb(t, 37.95, 38.15));
+  }
+  show(E.ring, b >= 37.75 && b < 38.7);
+  if (b >= 37.75 && b < 38.7) { const p = expoOut(sb(t, 37.75, 38.7)); px(E.ring, { left: VIN.x, top: VIN.y }); tf(E.ring, `scale(${lerp(0.3, 8, p)})`); op(E.ring, 0.9 * (1 - p)); }
+
+  // 7 · FINAL ------------------------------------------------------------------------
+  show(E.s7, b >= 37.5);
+  if (b >= 37.5) {
+    op(E.glow7, sb(t, 37.5, 38.4));
+    const r = b < 38 ? VIN.r * 1.05 * expoOut(sb(t, 37.75, 38)) : lerp(VIN.r * 1.05, 1100, expoOut(sb(t, 38, 38.8)));
+    E.logo.style.clipPath = `circle(${r.toFixed(1)}px at ${(VIN.x - LOGO.x).toFixed(1)}px ${(VIN.y - LOGO.y).toFixed(1)}px)`;
+    tf(E.logo, `scale(${1 + 0.07 * (1 - sp(t, 38, 12, 0.7))})`);
+    const rw = 760 * expoOut(sb(t, 38.5, 39.1)); px(E.rule, { left: 540 - rw / 2, width: rw });
+    tf(E.tag7i, `translateY(${(1 - sp(t, 38.75, 16, 0.72)) * 115}%)`);
+    E.urlT.textContent = type(URL_TXT, t, 39.25, 40.75);
+    show(E.caretU, b >= 39.25); op(E.caretU, b < 40.75 || Math.floor(t / 0.25) % 2 === 0 ? 1 : 0);
+    [[E.sub7a, 40.75], [E.sub7b, 41]].forEach(([el, a]) => { tf(el, `translateY(${(1 - sp(t, a, 16, 0.75)) * 40}px)`); op(el, sb(t, a, a + 0.25)); });
+    tf(E.chip, `scale(${b >= 41.25 ? sp(t, 41.25, 16, 0.6) : 0})`);
+  }
+
+  // textura + HUD ------------------------------------------------------------------------
+  const fr = Math.floor(t * 24);
+  E.grain.style.backgroundImage = GRAIN[fr % 4];
+  E.grain.style.backgroundPosition = `${(fr * 73) % 256}px ${(fr * 151) % 256}px`;
+  let si = 0; SCENES.forEach(([a], i) => { if (b >= a) si = i; });
+  E.hudTR.textContent = `CENA ${String(si + 1).padStart(2, '0')} / ${String(SCENES.length).padStart(2, '0')}`;
+  E.hudBL.textContent = SCENES[si][1];
+  E.hud.style.color = (b >= 4 && b < 9) || (b >= 13 && b < 15) ? '#0a0910' : '#fff';
+  const sec = Math.floor(t), ff = Math.floor((t - sec) * 30);
+  E.tc.textContent = `00:00:${String(sec).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
+  op(E.rec, Math.floor(t * 2) % 2 ? 0.25 : 1);
+}
+
+// ---------- trilha (sintetizada) ----------
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+window.buildAudio = async function (ctx) {
+  const sr = ctx.sampleRate, R = rng(1234);
+  const nb = ctx.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+  comp.connect(ctx.destination);
+  const bus = g => { const n = ctx.createGain(); n.gain.value = g; n.connect(comp); return n; };
+  const drums = bus(0.85), music = bus(0.78), fx = bus(0.7);
+  const pump = ctx.createGain(); pump.connect(music);          // "sidechain" do bumbo no baixo e nos acordes
+
+  const env = (t, dur, g, a = 0.003) => { const e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(g, t + a); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); return e; };
+  const noise = (t, dur, dest, { type = 'highpass', f = 1000, f2 = 0, q = 0.7, g = 1, a = 0.002, pan = 0 } = {}) => {
+    const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const e = env(t, dur, g, a);
+    s.connect(fl).connect(e);
+    if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; e.connect(p).connect(dest); } else e.connect(dest);
+    s.start(t, R() * 1.5); s.stop(t + dur + 0.05);
+  };
+  const tone = (t, f, dur, dest, { type = 'sine', g = 0.3, a = 0.003, f2 = 0, glide = 0 } = {}) => {
+    const o = ctx.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (glide || dur));
+    o.connect(env(t, dur, g, a)).connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  };
+
+  const kick = (t, g = 1) => { tone(t, 165, 0.42, drums, { g: 0.95 * g, f2: 42, glide: 0.11 }); noise(t, 0.02, drums, { f: 2500, g: 0.22 * g }); };
+  const clap = t => { noise(t, 0.012, drums, { type: 'bandpass', f: 1500, q: 0.9, g: 0.45 }); noise(t + 0.011, 0.012, drums, { type: 'bandpass', f: 1500, q: 0.9, g: 0.4 }); noise(t + 0.022, 0.2, drums, { type: 'bandpass', f: 1400, q: 0.8, g: 0.55 }); };
+  const hat = (t, g = 0.16) => noise(t, 0.05, drums, { f: 8000, g, pan: 0.2 });
+  const snare = (t, g) => { noise(t, 0.13, drums, { type: 'bandpass', f: 2100, q: 0.6, g }); tone(t, 220, 0.08, drums, { g: g * 0.4, f2: 160 }); };
+  const bass = (t, m, dur) => {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+    lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(220, t + dur);
+    const e = env(t, dur, 0.5, 0.006); lp.connect(e).connect(pump);
+    for (const [ty, mul, g] of [['sawtooth', 1, 0.5], ['sine', 0.5, 0.9]]) { const o = ctx.createOscillator(); o.type = ty; o.frequency.value = mtof(m) * mul; const og = ctx.createGain(); og.gain.value = g; o.connect(og).connect(lp); o.start(t); o.stop(t + dur + 0.05); }
+  };
+  const stab = (t, notes, dur = 0.22, g = 0.07) => {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(650, t + dur);
+    const e = env(t, dur, g, 0.004); lp.connect(e).connect(pump);
+    for (const m of notes) for (const det of [-8, 8]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); }
+  };
+  const pad = (t, notes, dur, g = 0.05, att = 0.3, cutoff = 1300) => {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff;
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(g, t + att); e.gain.setValueAtTime(g, t + Math.max(att, dur * 0.35)); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(e).connect(music);
+    for (const m of notes) for (const det of [-9, 0, 9]) { const o = ctx.createOscillator(); o.type = det ? 'sawtooth' : 'triangle'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); }
+  };
+  const riser = (t0, t1, g = 0.28) => {
+    const dur = t1 - t0, s = ctx.createBufferSource(); s.buffer = nb; s.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(300, t0); bp.frequency.exponentialRampToValueAtTime(7000, t1);
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g, t1 - 0.02); e.gain.linearRampToValueAtTime(0.0001, t1 + 0.01);
+    s.connect(bp).connect(e).connect(fx); s.start(t0); s.stop(t1 + 0.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(880, t1);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t0); lp.frequency.exponentialRampToValueAtTime(5000, t1);
+    const e2 = ctx.createGain(); e2.gain.setValueAtTime(0.0001, t0); e2.gain.exponentialRampToValueAtTime(g * 0.25, t1 - 0.02); e2.gain.linearRampToValueAtTime(0.0001, t1 + 0.01);
+    o.connect(lp).connect(e2).connect(fx); o.start(t0); o.stop(t1 + 0.05);
+  };
+  const impact = (t, g = 1) => { tone(t, 80, 1.3, fx, { g: 0.9 * g, f2: 30, glide: 0.9 }); noise(t, 0.6, fx, { type: 'lowpass', f: 2400, f2: 300, g: 0.55 * g }); };
+  const whoosh = (t, dur = 0.42, g = 0.32) => {
+    const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.3;
+    bp.frequency.setValueAtTime(450, t); bp.frequency.exponentialRampToValueAtTime(4800, t + dur);
+    const e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + dur * 0.65); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const p = ctx.createStereoPanner(); p.pan.setValueAtTime(-0.6, t); p.pan.linearRampToValueAtTime(0.6, t + dur);
+    s.connect(bp).connect(e).connect(p).connect(fx); s.start(t, R()); s.stop(t + dur + 0.05);
+  };
+  const blip = (t, m, g = 0.13) => tone(t, mtof(m), 0.09, fx, { type: 'triangle', g, f2: mtof(m) * 0.86 });
+  const tick = (t, g = 0.06) => noise(t, 0.018, fx, { f: 5000, g });
+  const shutter = t => { noise(t, 0.025, fx, { type: 'bandpass', f: 3200, g: 0.4 }); noise(t + 0.07, 0.03, fx, { type: 'bandpass', f: 2200, g: 0.32 }); };
+  const tap = t => { tone(t, 700, 0.07, fx, { g: 0.35, f2: 240 }); noise(t, 0.012, fx, { f: 3000, g: 0.22 }); };
+  const ping = t => { tone(t, 1318.5, 0.35, fx, { g: 0.16 }); tone(t + 0.085, 1760, 0.55, fx, { g: 0.14 }); };
+  const K = bt;
+
+  // bateria — breakdown sem bumbo em 15–19 (retrato), volta em 20; sai em 36.5 (ponte)
+  const kicks = [];
+  for (let n = 4; n <= 36; n++) if (n < 15 || n >= 20) kicks.push(n);
+  for (const n of kicks) {
+    kick(K(n));
+    pump.gain.setValueAtTime(0.22, K(n)); pump.gain.linearRampToValueAtTime(1, K(n) + 0.17);
+    if (n % 4 === 1 || n % 4 === 3) clap(K(n));
+  }
+  for (let n = 2; n < 36; n++) if (n < 15 || n >= 20) hat(K(n + 0.5), n < 4 ? 0.06 + 0.03 * (n - 2) : 0.16);
+  for (let n = 26; n < 36; n++) { hat(K(n + 0.25), 0.06); hat(K(n + 0.75), 0.06); }
+  for (let i = 0; i < 8; i++) snare(K(18 + i * 0.25), 0.1 + i * 0.05);
+  for (let i = 0; i < 4; i++) snare(K(19.5 + i * 0.125), 0.45 + i * 0.05);
+
+  // harmonia em Fá menor: baixo + acordes nos contratempos
+  const PROG = [[4, 9, 41, [65, 68, 72]], [9, 11, 37, [61, 65, 68]], [11, 13, 39, [63, 67, 70]], [13, 15, 41, [65, 68, 72]],
+    [20, 24, 41, [65, 68, 72]], [24, 26, 37, [61, 65, 68]], [26, 28, 39, [63, 67, 70]], [28, 31, 36, [64, 67, 72]],
+    [31, 33, 41, [65, 68, 72]], [33, 35, 37, [61, 65, 68]], [35, 36.5, 39, [63, 67, 70]]];
+  for (const [a, z, root, ch] of PROG) for (let n = a; n < z; n++) { bass(K(n + 0.5), root, B * 0.45); stab(K(n + 0.5), ch); }
+  pad(K(15), [49, 61, 65, 68], bt(2.2), 0.09, 0.25);          // Ré♭
+  pad(K(17), [51, 63, 67, 70], bt(3.2), 0.09, 0.25);          // Mi♭
+  tone(0, mtof(29), bt(4), music, { g: 0.25, a: bt(3.5) });   // sub crescendo na abertura
+
+  // 1 · abertura
+  riser(0.05, K(4), 0.22);
+  blip(K(0.5), 89, 0.12); blip(K(1), 84, 0.07); blip(K(1.5), 84, 0.07);
+  whoosh(K(1.9), 0.4, 0.22);
+  for (let i = 0; i < 26; i += 2) tick(K(2.25) + i * bt(0.75) / 26, 0.04);
+  whoosh(K(3.35), 0.3, 0.3);
+  impact(K(4));
+  // 2 · marca
+  for (let i = 0; i < 22; i += 2) tick(K(4.1) + i * bt(0.8) / 22, 0.035);
+  [4.5, 4.75, 5, 5.25, 5.5, 5.75, 6, 6.25, 6.5].forEach((n, i) => blip(K(n), [77, 80, 82, 84, 87, 89, 92, 94, 96][i], 0.07));
+  blip(K(7), 65, 0.1);
+  whoosh(K(7.9), 0.45, 0.3); riser(K(8.2), K(9), 0.18);
+  impact(K(9));
+  // 3 · tipografia
+  blip(K(9), 72, 0.12); shutter(K(11)); blip(K(11), 75, 0.08); blip(K(13), 77, 0.12);
+  whoosh(K(14.9), 0.35, 0.15);
+  for (let i = 0; i < 7; i++) tone(K(16 + i * 0.25), mtof([77, 80, 84, 89, 92, 96, 101][i]), 0.5, fx, { g: 0.045 });
+  whoosh(K(18.6), 0.5, 0.28); riser(K(18), K(20), 0.2);
+  impact(K(20), 0.7);
+  // 4 · DJ + VJ
+  blip(K(20.75), 77, 0.1);
+  whoosh(K(25.3), 0.4, 0.3);
+  // 5 · eventos
+  for (let n = 26; n < 31; n += 0.5) tick(K(n), 0.07);
+  [26.5, 27.5, 28.5, 29.5].forEach((n, i) => blip(K(n), [72, 75, 77, 80][i], 0.12));
+  whoosh(K(30.3), 0.45, 0.3);
+  // 6 · o site
+  whoosh(K(31), 0.35, 0.12);
+  tap(K(32));
+  for (let n = 33.3; n < 35.25; n += 0.25) tick(K(n), 0.05);
+  tap(K(35.4)); ping(K(35.5));
+  riser(K(33.5), K(37.75), 0.14);
+  whoosh(K(36.5), 0.45, 0.32);
+  blip(K(37.75), 89, 0.1);
+  // 7 · final
+  impact(K(38));
+  pad(K(38), [41, 53, 60, 65, 68, 72, 79], DUR - K(38) + 0.1, 0.07, 0.01, 2200);
+  tone(K(38), mtof(77), 2.4, fx, { g: 0.1 }); tone(K(38), mtof(89), 1.6, fx, { g: 0.04 });
+  for (let i = 0; i < URL_TXT.length; i += 2) tick(K(39.25) + i * bt(1.5) / URL_TXT.length, 0.04);
+  blip(K(41.25), 84, 0.08);
+};
+
+// ---------- início ----------
+async function init() {
+  await Promise.all([...document.fonts].map(f => f.load().catch(() => {})));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(im => im.decode().catch(() => {})));
+  layout();
+  window.seek = seek;
+  // deixas da narração (video/narracao.md): onde cada fala começa
+  const cues = [0.2, bt(4), bt(9), bt(11), bt(13), bt(15), bt(20), bt(26), bt(31), bt(38)].map(c => +c.toFixed(3));
+  window.VIDEO = { w: W, h: H, duration: DUR, cues };
+  if (RENDER) { $('ui').style.display = 'none'; seek(0); return; }
+  preview();
+}
+
+function preview() {
+  const wrap = $('wrap'), ui = $('ui'), scrub = $('scrub'), btn = $('play'), time = $('time');
+  const fitStage = () => { const s = Math.min(innerWidth / W, (innerHeight - 64) / H); wrap.style.transform = `scale(${s})`; wrap.style.left = (innerWidth - W * s) / 2 + 'px'; };
+  addEventListener('resize', fitStage); fitStage();
+  let buf, vbuf, ac, srcs = [], startAt = 0, offset = 0, playing = false;
+  async function play() {
+    ac ??= new AudioContext();
+    if (!buf) { btn.textContent = '…'; const off = new OfflineAudioContext(2, Math.ceil(48000 * DUR), 48000); await buildAudio(off); buf = await off.startRendering(); }
+    if (offset >= DUR - 0.01) offset = 0;
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = vbuf ? 0.5 : 1; s.connect(g).connect(ac.destination); s.start(0, offset); srcs = [s];
+    if (vbuf && offset < vbuf.duration) { const v = ac.createBufferSource(); v.buffer = vbuf; v.connect(ac.destination); v.start(0, offset); srcs.push(v); }
+    startAt = ac.currentTime; playing = true; btn.textContent = '❚❚';
+  }
+  function pause() { if (!playing) return; offset = Math.min(DUR, offset + ac.currentTime - startAt); srcs.forEach(s => s.stop()); playing = false; btn.textContent = '▶'; }
+  const now = () => playing ? Math.min(DUR, offset + ac.currentTime - startAt) : offset;
+  btn.onclick = () => playing ? pause() : play();
+  scrub.oninput = () => { const was = playing; pause(); offset = +scrub.value; if (was) play(); };
+  $('voice').onchange = async e => { const f = e.target.files[0]; if (!f) return; ac ??= new AudioContext(); vbuf = await ac.decodeAudioData(await f.arrayBuffer()); };
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); btn.click(); } });
+  (function loop() {
+    const t = now();
+    if (playing && t >= DUR) { pause(); offset = DUR; }
+    seek(t); scrub.value = t; time.textContent = t.toFixed(2) + ' s';
+    requestAnimationFrame(loop);
+  })();
+}
+init();
+</script>
+</body>
+</html>
